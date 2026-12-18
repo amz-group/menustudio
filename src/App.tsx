@@ -16,7 +16,7 @@ import type {
   WorkspaceProfile,
 } from './types';
 import { getDict } from './utils/i18n';
-import { STUDIO_ADMIN_EMAIL, generateActivationKeyCode } from './utils/licenses';
+import { generateActivationKeyCode, isStudioAdminEmail } from './utils/licenses';
 import { canCreateMenu, filterMenus, getPlanLimits } from './utils/plans';
 import {
   auth,
@@ -37,6 +37,7 @@ import {
   redeemActivationKeyCloud,
   revokeActivationKeyCloud,
   saveProfilePreferencesCloud,
+  signInWithEmailPassword,
   signInWithGoogle,
   signOutUser,
   updateMenuMetaCloud,
@@ -107,11 +108,8 @@ function StudioApp() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const isAdmin = Boolean(
-    user &&
-      user.email?.toLowerCase() === STUDIO_ADMIN_EMAIL.toLowerCase() &&
-      user.emailVerified
-  );
+  const isAdminEmail = Boolean(user && isStudioAdminEmail(user.email));
+  const isAdmin = Boolean(isAdminEmail && user?.emailVerified);
 
   // Standalone Admin Portal route (/admin) — completely separated from the public website
   const [isAdminRoute] = useState<boolean>(() => {
@@ -225,10 +223,7 @@ function StudioApp() {
         setMenus(cloudMenus);
         setSelectedMenuId(cloudMenus[0]?.id ?? '');
 
-        if (
-          user.email?.toLowerCase() === STUDIO_ADMIN_EMAIL.toLowerCase() &&
-          user.emailVerified
-        ) {
+        if (isStudioAdminEmail(user.email) && user.emailVerified) {
           const cloudKeys = await fetchActivationKeysCloud();
           if (active) setActivationKeys(cloudKeys);
         } else {
@@ -621,6 +616,17 @@ function StudioApp() {
     }
   };
 
+  const handleAdminEmailSignIn = async (email: string, password: string) => {
+    setAuthError(null);
+    try {
+      await signInWithEmailPassword(email, password);
+    } catch (err) {
+      const msg = formatAuthErrorMessage(err, effectiveLang);
+      setAuthError(msg);
+      showNotice(msg);
+    }
+  };
+
   const handleSignOut = async () => {
     try {
       await signOutUser();
@@ -644,6 +650,8 @@ function StudioApp() {
           authReady={authReady}
           isSignedIn={Boolean(user)}
           isAdmin={isAdmin}
+          isAdminEmail={isAdminEmail}
+          emailVerified={Boolean(user?.emailVerified)}
           userEmail={user?.email}
           activationKeys={activationKeys}
           loadingKeys={loadingAdminKeys}
@@ -652,6 +660,7 @@ function StudioApp() {
           onRevokeKey={handleRevokeKey}
           onDeleteKey={handleDeleteKey}
           onSignIn={handleAdminSignIn}
+          onEmailSignIn={handleAdminEmailSignIn}
           onSignOut={handleSignOut}
           authError={authError}
         />

@@ -4,6 +4,16 @@ const KEY_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const KEY_PATTERN = /^KRD-(PRO|BIZ)-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
 export const STUDIO_ADMIN_EMAIL = 'muhammadbarzan889@gmail.com';
+export const STUDIO_ADMIN_EMAILS = [
+  'muhammadbarzan889@gmail.com',
+  'anasmuhsin1998@gmail.com',
+] as const;
+
+export function isStudioAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return STUDIO_ADMIN_EMAILS.some((allowed) => allowed.toLowerCase() === normalized);
+}
 
 export function normalizeLicenseKey(raw: string): string {
   const stripped = raw.toUpperCase().replace(/[^A-Z0-9-]/g, '').trim();

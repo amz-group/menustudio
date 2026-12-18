@@ -17,6 +17,7 @@ import {
   INITIAL_DEMO_KEYS,
   computeExpiryIso,
   generateActivationKeyCode,
+  isStudioAdminEmail,
   isValidLicenseKeyFormat,
   maskLicenseKey,
   normalizeLicenseKey,
@@ -169,4 +170,12 @@ test('sanitizeImageSource accepts safe uploaded image data URLs and HTTPS URLs w
   const oversized = `data:image/jpeg;base64,${'A'.repeat(MAX_IMAGE_DATA_URL_LENGTH)}`;
   assert.equal(sanitizeImageSource(oversized), '');
   assert.equal(isValidImageSource(oversized), false);
+});
+
+test('isStudioAdminEmail authorizes both configured studio administrators case-insensitively', () => {
+  assert.equal(isStudioAdminEmail('muhammadbarzan889@gmail.com'), true);
+  assert.equal(isStudioAdminEmail('anasmuhsin1998@gmail.com'), true);
+  assert.equal(isStudioAdminEmail('AnasMuhsin1998@Gmail.com'), true);
+  assert.equal(isStudioAdminEmail('other@example.com'), false);
+  assert.equal(isStudioAdminEmail(null), false);
 });

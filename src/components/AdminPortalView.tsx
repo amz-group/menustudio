@@ -6,9 +6,11 @@ import {
   Copy,
   Globe,
   KeyRound,
+  Loader2,
   Lock,
   LogIn,
   LogOut,
+  Mail,
   Plus,
   RefreshCw,
   Search,
@@ -22,6 +24,7 @@ import type {
   LicenseKeyStatus,
   PaidPlanId,
 } from '../types';
+import { formatAuthErrorMessage, resendVerificationEmail } from '../lib/firebase';
 import { getDict } from '../utils/i18n';
 import { BrandMark } from './BrandMark';
 
@@ -31,6 +34,8 @@ interface AdminPortalViewProps {
   authReady: boolean;
   isSignedIn: boolean;
   isAdmin: boolean;
+  isAdminEmail?: boolean;
+  emailVerified?: boolean;
   userEmail?: string | null;
   activationKeys: ActivationKeyRecord[];
   loadingKeys: boolean;
@@ -43,6 +48,7 @@ interface AdminPortalViewProps {
   onRevokeKey: (code: string) => Promise<void>;
   onDeleteKey: (code: string) => Promise<void>;
   onSignIn: () => void;
+  onEmailSignIn?: (email: string, password: string) => Promise<void>;
   onSignOut: () => void;
   authError?: string | null;
 }
@@ -61,6 +67,8 @@ export function AdminPortalView({
   authReady,
   isSignedIn,
   isAdmin,
+  isAdminEmail = false,
+  emailVerified = false,
   userEmail,
   activationKeys,
   loadingKeys,
@@ -69,11 +77,18 @@ export function AdminPortalView({
   onRevokeKey,
   onDeleteKey,
   onSignIn,
+  onEmailSignIn,
   onSignOut,
   authError,
 }: AdminPortalViewProps) {
   const dict = getDict(language);
   const isKurdish = language === 'ckb';
+
+  const [adminEmailInput, setAdminEmailInput] = useState('');
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [emailSubmitting, setEmailSubmitting] = useState(false);
+  const [sendingVerify, setSendingVerify] = useState(false);
+  const [verifyNotice, setVerifyNotice] = useState<string | null>(null);
 
   const [genPlan, setGenPlan] = useState<PaidPlanId>('pro');
   const [genDuration, setGenDuration] = useState<number>(365);
@@ -189,8 +204,8 @@ export function AdminPortalView({
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-[#C8B293]">
               {isKurdish
-                ? 'ئەم لینکە تەنها بۆ بەڕێوەبەری سەرەکی KRD Menu Studio تایبەتە بۆ دروستکردن و بەڕێوەبردنی کلیلەکانی ئەکتیڤکردن. تکایە بە هەژماری Google ی ئەدمین بچۆرە ژوورەوە.'
-                : 'This dedicated URL is restricted to the verified KRD Menu Studio administrator for issuing and managing activation keys. Sign in with your authorized Google account.'}
+                ? 'ئەم لینکە تەنها بۆ بەڕێوەبەرانی KRD Menu Studio تایبەتە بۆ دروستکردن و بەڕێوەبردنی کلیلەکانی ئەکتیڤکردن. بە هەژماری Google یان ئیمەیڵ و وشەی نهێنی ئەدمین بچۆرە ژوورەوە.'
+                : 'This dedicated URL is restricted to verified KRD Menu Studio administrators for issuing and managing activation keys. Sign in with your authorized Google or email account.'}
             </p>
 
             {authError && (
@@ -205,15 +220,76 @@ export function AdminPortalView({
             <button
               type="button"
               onClick={onSignIn}
-              className="btn-brass mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[13.5px] font-semibold"
+              className="btn-brass mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[13.5px] font-semibold"
             >
               <LogIn className="h-4 w-4" />
               <span>{dict.auth.signInGoogle}</span>
             </button>
 
+            {onEmailSignIn && (
+              <>
+                <div className="my-4 flex items-center gap-3 text-[11.5px] text-[#9E876D]">
+                  <span className="h-px flex-1 bg-white/10" />
+                  <span>{isKurdish ? 'یان بە ئیمەیڵ و وشەی نهێنی' : 'or with email & password'}</span>
+                  <span className="h-px flex-1 bg-white/10" />
+                </div>
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (emailSubmitting || !adminEmailInput.trim() || !adminPasswordInput) return;
+                    setEmailSubmitting(true);
+                    try {
+                      await onEmailSignIn(adminEmailInput.trim(), adminPasswordInput);
+                    } finally {
+                      setEmailSubmitting(false);
+                    }
+                  }}
+                  className="space-y-3"
+                >
+                  <label className="block space-y-1 text-[12px] font-medium text-[#D8C5A8]">
+                    <span>{isKurdish ? 'ناونیشانی ئیمەیڵ' : 'Email address'}</span>
+                    <input
+                      type="email"
+                      dir="ltr"
+                      required
+                      value={adminEmailInput}
+                      onChange={(e) => setAdminEmailInput(e.target.value)}
+                      placeholder="admin@krdgroup.dev"
+                      className="w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-start text-[13px] text-[#FAF3E6] placeholder:text-[#8E775F] focus:border-[#DFB86B] focus:outline-none"
+                    />
+                  </label>
+                  <label className="block space-y-1 text-[12px] font-medium text-[#D8C5A8]">
+                    <span>{isKurdish ? 'وشەی نهێنی' : 'Password'}</span>
+                    <input
+                      type="password"
+                      dir="ltr"
+                      required
+                      value={adminPasswordInput}
+                      onChange={(e) => setAdminPasswordInput(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-start text-[13px] text-[#FAF3E6] placeholder:text-[#8E775F] focus:border-[#DFB86B] focus:outline-none"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={emailSubmitting}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFB86B]/45 bg-white/8 py-2.5 text-[13px] font-semibold text-[#FAF3E6] transition-colors hover:bg-white/14 disabled:opacity-60"
+                  >
+                    {emailSubmitting ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-[#DFB86B]" />
+                    ) : (
+                      <Mail className="h-4 w-4 text-[#DFB86B]" />
+                    )}
+                    <span>{isKurdish ? 'چوونەژوورەوە بە ئیمەیڵ' : 'Sign in with Email'}</span>
+                  </button>
+                </form>
+              </>
+            )}
+
             <a
               href="/"
-              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/4 py-2.5 text-[12.5px] font-medium text-[#D8C5A8] hover:bg-white/8"
+              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/4 py-2.5 text-[12.5px] font-medium text-[#D8C5A8] hover:bg-white/8"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{isKurdish ? 'گەڕانەوە بۆ ویبسایتی سەرەکی' : 'Return to Main Website'}</span>
@@ -246,10 +322,20 @@ export function AdminPortalView({
               <ShieldAlert className="h-5 w-5" />
             </div>
             <h1 className="mt-4 text-[21px] font-bold text-[#FAF3E6]">
-              {isKurdish ? 'دەسەڵاتی چوونەژوورەوەت نییە' : 'Access Denied'}
+              {isAdminEmail && !emailVerified
+                ? isKurdish
+                  ? 'ئیمەیڵی ئەدمین پشتڕاست بکەرەوە'
+                  : 'Verify Your Admin Email'
+                : isKurdish
+                ? 'دەسەڵاتی چوونەژوورەوەت نییە'
+                : 'Access Denied'}
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-[#C8B293]">
-              {isKurdish
+              {isAdminEmail && !emailVerified
+                ? isKurdish
+                  ? 'ئەم هەژمارە ئەدمینە، بەڵام بۆ پاراستنی ئاسایش پێویستە سەرەتا ئیمەیڵەکەت پشتڕاست بکەیتەوە (یان بە Google بچیتە ژوورەوە). سندوقی ئیمەیڵەکەت بپشکنە و لینکەکە بکەرەوە.'
+                  : 'This account is an authorized administrator, but your email address must be verified first (or sign in with Google). Please check your inbox and click the verification link.'
+                : isKurdish
                 ? 'هەژماری ئێستات مۆڵەتی ئەدمینی نییە بۆ ئەم پەڕەیە.'
                 : 'Your currently signed-in account does not have administrator privileges for this console.'}
             </p>
@@ -260,6 +346,58 @@ export function AdminPortalView({
               >
                 {userEmail}
               </p>
+            )}
+
+            {isAdminEmail && !emailVerified && (
+              <div className="mt-4 space-y-2.5">
+                {verifyNotice && (
+                  <p className="rounded-xl border border-[#DFB86B]/35 bg-[#B0843B]/15 px-3 py-2 text-[12px] text-[#F1D392]">
+                    {verifyNotice}
+                  </p>
+                )}
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    disabled={sendingVerify}
+                    onClick={async () => {
+                      setSendingVerify(true);
+                      setVerifyNotice(null);
+                      try {
+                        await resendVerificationEmail();
+                        setVerifyNotice(
+                          isKurdish
+                            ? 'ئیمەیڵی پشتڕاستکردنەوە نێردرا. دوای کلیک کردن لە لینکەکە، پەڕەکە نوێ بکەرەوە.'
+                            : 'Verification email sent. Reload this page after clicking the link.'
+                        );
+                      } catch (err) {
+                        setVerifyNotice(formatAuthErrorMessage(err, language));
+                      } finally {
+                        setSendingVerify(false);
+                      }
+                    }}
+                    className="btn-brass inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-semibold disabled:opacity-60"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    <span>
+                      {sendingVerify
+                        ? isKurdish
+                          ? 'دەنێردرێت...'
+                          : 'Sending...'
+                        : isKurdish
+                        ? 'ناردنەوەی ئیمەیڵی پشتڕاستکردنەوە'
+                        : 'Resend Verification Email'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-[12.5px] font-medium text-[#FAF3E6] hover:bg-white/14"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>{isKurdish ? 'پشکنینەوە' : 'Refresh'}</span>
+                  </button>
+                </div>
+              </div>
             )}
 
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">

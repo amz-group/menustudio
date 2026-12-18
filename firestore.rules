@@ -52,7 +52,10 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isVerified() && request.auth.token.email == 'muhammadbarzan889@gmail.com';
+      return isVerified() && request.auth.token.email in [
+        'muhammadbarzan889@gmail.com',
+        'anasmuhsin1998@gmail.com'
+      ];
     }
 
     function isValidUserProfile(data) {
