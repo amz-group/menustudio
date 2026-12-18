@@ -206,6 +206,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/menus/$(menuId)).data.ownerId == request.auth.uid;
     }
 
+    function isMenuOwnerAfter(menuId) {
+      return isAuthenticatedAccount()
+        && existsAfter(/databases/$(database)/documents/menus/$(menuId))
+        && getAfter(/databases/$(database)/documents/menus/$(menuId)).data.ownerId == request.auth.uid;
+    }
+
     function isMenuPublicOrOwner(menuId) {
       return exists(/databases/$(database)/documents/menus/$(menuId)) && (
         get(/databases/$(database)/documents/menus/$(menuId)).data.status == 'published'
@@ -319,7 +325,7 @@ service cloud.firestore {
           && isValidId(categoryId)
           && isAuthenticatedAccount()
           && isValidCategory(incoming(), menuId)
-          && isMenuOwner(menuId)
+          && isMenuOwnerAfter(menuId)
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time;
         allow update: if isValidId(menuId)
@@ -342,7 +348,7 @@ service cloud.firestore {
           && isValidId(itemId)
           && isAuthenticatedAccount()
           && isValidMenuItem(incoming(), menuId)
-          && isMenuOwner(menuId)
+          && isMenuOwnerAfter(menuId)
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time;
         allow update: if isValidId(menuId)

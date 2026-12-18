@@ -547,8 +547,10 @@ function StudioApp() {
 
     const prevItemIds = new Set(previous.items.map((i) => i.id));
     const nextItemIds = new Set(updated.items.map((i) => i.id));
+    let itemBatchUpdatedMeta = false;
     for (const it of updated.items) {
       if (!prevItemIds.has(it.id)) {
+        itemBatchUpdatedMeta = true;
         upsertItemCloud(it, true, updated.items.length).catch(() => {});
       } else {
         const old = previous.items.find((x) => x.id === it.id);
@@ -569,11 +571,31 @@ function StudioApp() {
     }
     for (const it of previous.items) {
       if (!nextItemIds.has(it.id)) {
+        itemBatchUpdatedMeta = true;
         deleteItemCloud(updated.id, it.id, updated.items.length).catch(() => {});
       }
     }
 
-    updateMenuMetaCloud(updated).catch(() => {});
+    const metaChanged =
+      previous.slug !== updated.slug ||
+      previous.name !== updated.name ||
+      previous.subtitle !== updated.subtitle ||
+      previous.businessType !== updated.businessType ||
+      previous.themeId !== updated.themeId ||
+      previous.customAccent !== updated.customAccent ||
+      previous.currency !== updated.currency ||
+      previous.language !== updated.language ||
+      previous.status !== updated.status ||
+      previous.coverPreset !== updated.coverPreset ||
+      previous.address !== updated.address ||
+      previous.phone !== updated.phone ||
+      JSON.stringify(previous.designOptions ?? null) !==
+        JSON.stringify(updated.designOptions ?? null) ||
+      (!itemBatchUpdatedMeta && previous.items.length !== updated.items.length);
+
+    if (metaChanged) {
+      updateMenuMetaCloud(updated).catch(() => {});
+    }
   };
 
   const handleDeleteMenu = (menuId: string) => {
