@@ -9,6 +9,11 @@ import {
   sanitizeDesignOptionsForCloud,
 } from './designOptions';
 import {
+  MAX_IMAGE_DATA_URL_LENGTH,
+  isValidImageSource,
+  sanitizeImageSource,
+} from './imageUpload';
+import {
   INITIAL_DEMO_KEYS,
   computeExpiryIso,
   generateActivationKeyCode,
@@ -135,4 +140,33 @@ test('designOptions resolver and cloud sanitizer enforce valid enums, hex colors
     logoUrl: 'https://example.com/logo.png',
   });
   assert.equal(validLogo.logoUrl, 'https://example.com/logo.png');
+
+  const uploadedDataLogo = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+  const uploadedLogoRes = sanitizeDesignOptionsForCloud({
+    logoUrl: uploadedDataLogo,
+  });
+  assert.equal(uploadedLogoRes.logoUrl, uploadedDataLogo);
+});
+
+test('sanitizeImageSource accepts safe uploaded image data URLs and HTTPS URLs while blocking SVG, XSS, and oversized strings', () => {
+  const validWebp = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+  const validPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const validHttps = 'https://cdn.krdgroup.dev/menu-photo.jpg';
+
+  assert.equal(sanitizeImageSource(validWebp), validWebp);
+  assert.equal(sanitizeImageSource(validPng), validPng);
+  assert.equal(sanitizeImageSource(validHttps), validHttps);
+  assert.equal(isValidImageSource(validWebp), true);
+  assert.equal(isValidImageSource(''), false);
+
+  // Blocked dangerous/invalid schemes
+  assert.equal(sanitizeImageSource('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='), '');
+  assert.equal(sanitizeImageSource('javascript:alert(1)'), '');
+  assert.equal(sanitizeImageSource('http://insecure.example.com/a.jpg'), '');
+  assert.equal(sanitizeImageSource('data:text/html;base64,PGgxPkhpPC9oMT4='), '');
+
+  // Oversized data URL exceeds 150,000 char Firestore budget
+  const oversized = `data:image/jpeg;base64,${'A'.repeat(MAX_IMAGE_DATA_URL_LENGTH)}`;
+  assert.equal(sanitizeImageSource(oversized), '');
+  assert.equal(isValidImageSource(oversized), false);
 });

@@ -1,5 +1,5 @@
 import type { MenuCornerRadius, MenuDesignOptions, MenuFontStyle } from '../types';
-import { sanitizeHttpsUrl } from './plans';
+import { sanitizeImageSource } from './imageUpload';
 
 export const DEFAULT_DESIGN_OPTIONS: MenuDesignOptions = {
   layoutStyle: 'list',
@@ -55,7 +55,7 @@ export function resolveDesignOptions(
       typeof options.showFeaturedBadge === 'boolean' ? options.showFeaturedBadge : true,
     showContactFooter:
       typeof options.showContactFooter === 'boolean' ? options.showContactFooter : true,
-    logoUrl: options.logoUrl ? sanitizeHttpsUrl(options.logoUrl) : undefined,
+    logoUrl: options.logoUrl ? sanitizeImageSource(options.logoUrl) || undefined : undefined,
     customCanvasBg: isHexColor(options.customCanvasBg) ? options.customCanvasBg : undefined,
     customSurfaceBg: isHexColor(options.customSurfaceBg) ? options.customSurfaceBg : undefined,
     customHeaderBg: isHexColor(options.customHeaderBg) ? options.customHeaderBg : undefined,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CakeSlice,
   Coffee,
@@ -11,6 +11,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import type { ImagePreset } from '../types';
+import { isValidImageSource } from '../utils/imageUpload';
 
 interface PresetStyle {
   bg: string;
@@ -141,9 +142,14 @@ export function DishVisual({
   showSheen = true,
 }: DishVisualProps) {
   const [failedUrl, setFailedUrl] = useState(false);
+
+  useEffect(() => {
+    setFailedUrl(false);
+  }, [imageUrl]);
+
   const config = IMAGE_PRESETS[preset] ?? IMAGE_PRESETS.steak;
   const Icon = config.icon;
-  const hasValidUrl = Boolean(imageUrl && /^https:\/\//i.test(imageUrl) && !failedUrl);
+  const hasValidUrl = Boolean(isValidImageSource(imageUrl) && !failedUrl);
 
   if (hasValidUrl) {
     return (

@@ -15,6 +15,14 @@ service cloud.firestore {
       return val is string && val.size() <= 20 && val.matches('^#[0-9a-fA-F]{6}$');
     }
 
+    function isValidImageSource(val) {
+      return val is string && val.size() <= 150000 && (
+        val == ''
+        || (val.size() <= 500 && val.matches('^https://.*'))
+        || val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')
+      );
+    }
+
     function isValidLicenseCode(code) {
       return code is string && code.size() >= 16 && code.size() <= 32 && code.matches('^KRD-(PRO|BIZ)-[A-Z0-9]{4}-[A-Z0-9]{4}$');
     }
@@ -72,7 +80,7 @@ service cloud.firestore {
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
         && (!('city' in data) || (data.city is string && data.city.size() <= 80))
         && (!('bio' in data) || (data.bio is string && data.bio.size() <= 240))
-        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500 && (data.photoUrl == '' || data.photoUrl.matches('^https://.*'))))
+        && (!('photoUrl' in data) || isValidImageSource(data.photoUrl))
         && data.plan in ['free', 'pro', 'business']
         && (!('activeLicenseKey' in data) || isValidLicenseCode(data.activeLicenseKey))
         && (!('licenseActivatedAt' in data) || (data.licenseActivatedAt is string && data.licenseActivatedAt.size() <= 40))
@@ -131,7 +139,7 @@ service cloud.firestore {
         && (!('showImages' in opt) || opt.showImages is bool)
         && (!('showFeaturedBadge' in opt) || opt.showFeaturedBadge is bool)
         && (!('showContactFooter' in opt) || opt.showContactFooter is bool)
-        && (!('logoUrl' in opt) || (opt.logoUrl is string && opt.logoUrl.size() <= 500 && (opt.logoUrl == '' || opt.logoUrl.matches('^https://.*'))))
+        && (!('logoUrl' in opt) || isValidImageSource(opt.logoUrl))
         && (!('customCanvasBg' in opt) || isValidHex(opt.customCanvasBg))
         && (!('customSurfaceBg' in opt) || isValidHex(opt.customSurfaceBg))
         && (!('customHeaderBg' in opt) || isValidHex(opt.customHeaderBg))
@@ -184,7 +192,7 @@ service cloud.firestore {
         && (!('description' in data) || (data.description is string && data.description.size() <= 240))
         && data.price is number && data.price >= 0 && data.price <= 100000000
         && data.imagePreset is string && data.imagePreset.size() <= 40 && data.imagePreset.matches('^[a-z0-9_]+$')
-        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500 && (data.imageUrl == '' || data.imageUrl.matches('^https://.*'))))
+        && (!('imageUrl' in data) || isValidImageSource(data.imageUrl))
         && data.available is bool
         && data.featured is bool
         && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 2000

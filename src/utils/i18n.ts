@@ -13,6 +13,7 @@ export interface Dictionary {
     analytics: string;
     profile: string;
     settings: string;
+    about: string;
   };
   searchPlaceholder: string;
   welcomeTitle: string;
@@ -254,6 +255,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       analytics: 'ئامارەکان',
       profile: 'پڕۆفایل',
       settings: 'پلان و ڕێکخستن',
+      about: 'دەربارە',
     },
     searchPlaceholder: 'گەڕان لە مێنوو، بەرهەم یان بەشەکان...',
     welcomeTitle: 'بەخێربێیت بۆ KRD Menu Studio',
@@ -344,7 +346,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       itemPrice: 'نرخ',
       itemCategory: 'بەش',
       itemImage: 'وێنەی پێشنیارکراو',
-      imageUrlOptional: 'لینکی وێنە (ئارەزوومەندانە https://)',
+      imageUrlOptional: 'ئەپلۆدکردنی وێنەی بەرهەم (ئارەزوومەندانە)',
       available: 'بەردەستە',
       featured: 'دیاریکراو',
       deleteConfirm: 'دڵنیایت لە سڕینەوەی؟',
@@ -413,7 +415,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       showDescriptions: 'پیشاندانی وەسفی بەرهەمەکان',
       showFeatured: 'پیشاندانی نیشانەی دیاریکراو',
       showContact: 'پیشاندانی ناونیشان و مۆبایل لە خوارەوە',
-      logoUrlLabel: 'لینکی لۆگۆی براند (ئارەزوومەندانە https://)',
+      logoUrlLabel: 'ئەپلۆدکردنی لۆگۆی براند (ئارەزوومەندانە)',
       customPaletteTitle: 'ڕەنگەکانی تەواوی مێنوو (پڕۆ / بزنس)',
       canvasBgLabel: 'ڕەنگی پاشبنەمای پەڕە',
       surfaceBgLabel: 'ڕەنگی کارتی بەرهەم',
@@ -422,14 +424,15 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
     },
     licensing: {
       sectionTitle: 'ئەکتیڤکردنی پلان بە کلیل (Activation Key)',
-      sectionSubtitle: 'دوای پارەدان لە ڕێگەی FIB، FastPay یان ZainCash، کلیلی تاک-بەکارهێنان لێرە بنووسە بۆ کردنەوەی هەموو تایبەتمەندییەکان.',
+      sectionSubtitle: 'دوای پارەدان لە ڕێگەی FIB یان FastPay، کلیلی تاک-بەکارهێنان لێرە بنووسە بۆ کردنەوەی هەموو تایبەتمەندییەکان.',
       keyInputLabel: 'کلیلی ئەکتیڤکردن',
       keyPlaceholder: 'KRD-PRO-XXXX-XXXX',
       activateBtn: 'ئەکتیڤکردنی کلیل',
       activating: 'لە پشکنینی کلیدایە...',
       activateViaKey: 'ئەکتیڤکردن بە کلیل',
       switchToFree: 'گەڕانەوە بۆ بێبەرامبەر',
-      paymentHowTo: 'پارەدان بە FIB / FastPay / ZainCash — وەرگرتنی کلیلی ئەکتیڤکردنی تایبەت',
+      paymentHowTo:
+        'بۆ کڕینی پاکێج و وەرگرتنی کلیل پەیوەندی بکە بە 0751 532 9774 (واتسئاپ و هەموو ئەپەکان — FIB / FastPay)',
       activeLicenseTitle: 'مۆڵەتی چالاککراو',
       licenseKeyLabel: 'کلیلی چالاک',
       activatedOnLabel: 'ڕێکەوتی چالاککردن',
@@ -493,6 +496,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       analytics: 'Analytics',
       profile: 'Profile',
       settings: 'Plans & Settings',
+      about: 'About',
     },
     searchPlaceholder: 'Search menus, products, or categories...',
     welcomeTitle: 'Welcome to KRD Menu Studio',
@@ -583,7 +587,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       itemPrice: 'Price',
       itemCategory: 'Category',
       itemImage: 'Visual Preset',
-      imageUrlOptional: 'Image URL (optional https://)',
+      imageUrlOptional: 'Upload Item Photo (optional)',
       available: 'Available',
       featured: 'Chef Special',
       deleteConfirm: 'Delete this entry?',
@@ -652,7 +656,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       showDescriptions: 'Show item descriptions',
       showFeatured: 'Show Chef Special star',
       showContact: 'Show address & phone footer',
-      logoUrlLabel: 'Brand Logo URL (optional https://)',
+      logoUrlLabel: 'Upload Brand Logo (optional)',
       customPaletteTitle: 'Full Custom Color Palette (Pro / Business)',
       canvasBgLabel: 'Page Background',
       surfaceBgLabel: 'Card Surface',
@@ -661,14 +665,15 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
     },
     licensing: {
       sectionTitle: 'Activate Plan with License Key',
-      sectionSubtitle: 'After purchasing a plan via FIB, FastPay, or ZainCash, enter your single-use activation key below to unlock all features.',
+      sectionSubtitle: 'After purchasing a plan via FIB or FastPay, enter your single-use activation key below to unlock all features.',
       keyInputLabel: 'Activation Key',
       keyPlaceholder: 'KRD-PRO-XXXX-XXXX',
       activateBtn: 'Activate Key',
       activating: 'Verifying key...',
       activateViaKey: 'Activate with Key',
       switchToFree: 'Switch to Free',
-      paymentHowTo: 'Pay via FIB / FastPay / ZainCash — receive your unique activation key',
+      paymentHowTo:
+        'To purchase a package & receive your key, contact 0751 532 9774 (WhatsApp & all apps — FIB / FastPay)',
       activeLicenseTitle: 'Active License',
       licenseKeyLabel: 'Activated Key',
       activatedOnLabel: 'Activated On',

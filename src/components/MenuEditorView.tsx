@@ -30,11 +30,12 @@ import {
   formatPrice,
   getPlanLimits,
   isThemeUnlocked,
-  sanitizeHttpsUrl,
   slugifyMenuName,
 } from '../utils/plans';
+import { sanitizeImageSource } from '../utils/imageUpload';
 import { THEME_LIST } from '../utils/themes';
 import { DishVisual, IMAGE_PRESETS, IMAGE_PRESET_KEYS } from './DishVisual';
+import { ImageUploadField } from './ImageUploadField';
 import { MobileMenuPreview } from './MobileMenuPreview';
 
 interface MenuEditorViewProps {
@@ -243,7 +244,7 @@ export function MenuEditorView({
       return;
     }
     const now = new Date().toISOString();
-    const cleanUrl = sanitizeHttpsUrl(itemUrl);
+    const cleanUrl = sanitizeImageSource(itemUrl);
 
     if (editingItemId) {
       const nextItems = menu.items.map((it) =>
@@ -704,17 +705,13 @@ export function MenuEditorView({
                         </select>
                       </label>
                     </div>
-                    <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
-                      <span>{dict.editor.imageUrlOptional}</span>
-                      <input
-                        type="url"
-                        dir="ltr"
-                        placeholder="https://..."
-                        value={itemUrl}
-                        onChange={(e) => setItemUrl(e.target.value)}
-                        className="w-full rounded-xl border border-[#D9CBB6] px-3 py-2 font-mono-nums text-[12.5px] focus:border-[#B0843B] focus:outline-none"
-                      />
-                    </label>
+                    <ImageUploadField
+                      label={dict.editor.imageUrlOptional}
+                      value={itemUrl}
+                      language={language}
+                      onChange={setItemUrl}
+                      maxDimension={640}
+                    />
                     <label className="inline-flex items-center gap-2 text-[12.5px] text-[#4A382C]">
                       <input
                         type="checkbox"

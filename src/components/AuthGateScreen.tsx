@@ -4,7 +4,9 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  ExternalLink,
   Globe,
+  Info,
   KeyRound,
   Link2,
   Loader2,
@@ -24,6 +26,7 @@ import {
   signInWithGoogle,
   signUpWithEmailPassword,
 } from '../lib/firebase';
+import { AboutModal, CREATOR_NAME, KRD_GROUP_URL } from './AboutView';
 import { BrandMark } from './BrandMark';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -73,6 +76,7 @@ export function AuthGateScreen({
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(initialError ?? null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   useEffect(() => {
     if (initialError) {
@@ -178,6 +182,14 @@ export function AuthGateScreen({
       <header className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <BrandMark size="sm" light={false} />
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD2BE] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#3D2B20] whitespace-nowrap transition-colors hover:bg-[#F3ECE1]"
+          >
+            <Info className="h-3.5 w-3.5 text-[#A67B35]" />
+            <span>{isCkb ? 'دەربارە' : 'About'}</span>
+          </button>
           <PWAInstallButton language={language} alwaysShowGuideFallback />
           <button
             type="button"
@@ -528,10 +540,40 @@ export function AuthGateScreen({
         </div>
       </main>
 
-      {/* Subtle Footer */}
-      <footer className="py-4 text-center text-[12px] text-[#8A7867]">
-        KRD Menu Studio — {isCkb ? 'ستۆدیۆی مێنووی دیجیتاڵ' : 'Digital Menu Builder'}
+      {/* Footer with Creator & KRD GROUP Official Link */}
+      <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-4 py-4 text-center text-[12px] text-[#7D6A59]">
+        <span>
+          {isCkb ? 'دروستکەر:' : 'Created by'}{' '}
+          <strong dir="ltr" className="font-semibold text-[#3D2B20]">
+            {CREATOR_NAME}
+          </strong>
+        </span>
+        <span aria-hidden="true" className="text-[#C8B59B]">
+          ·
+        </span>
+        <a
+          href={KRD_GROUP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          dir="ltr"
+          className="inline-flex items-center gap-1 font-mono font-semibold text-[#9A6F2B] hover:text-[#6E4D19] hover:underline"
+        >
+          <span>https://krdgroup.dev</span>
+          <ExternalLink className="h-3 w-3" />
+        </a>
+        <span aria-hidden="true" className="text-[#C8B59B]">
+          ·
+        </span>
+        <button
+          type="button"
+          onClick={() => setAboutOpen(true)}
+          className="font-medium text-[#5A483B] hover:text-[#24160F] hover:underline"
+        >
+          {isCkb ? 'دەربارەی KRD GROUP' : 'About KRD GROUP'}
+        </button>
       </footer>
+
+      <AboutModal open={aboutOpen} language={language} onClose={() => setAboutOpen(false)} />
     </div>
   );
 }

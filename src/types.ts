@@ -73,7 +73,8 @@ export type AppView =
   | 'qr'
   | 'analytics'
   | 'profile'
-  | 'settings';
+  | 'settings'
+  | 'about';
 
 export type EditorTab = 'info' | 'categories' | 'products' | 'design' | 'publish';
 

@@ -23,9 +23,11 @@ import type {
   PlanId,
 } from '../types';
 import { getDict } from '../utils/i18n';
-import { getPlanLimits, isThemeUnlocked, sanitizeHttpsUrl } from '../utils/plans';
+import { getPlanLimits, isThemeUnlocked } from '../utils/plans';
+import { sanitizeImageSource } from '../utils/imageUpload';
 import { DEFAULT_DESIGN_OPTIONS, resolveDesignOptions } from '../utils/designOptions';
 import { THEME_LIST } from '../utils/themes';
+import { ImageUploadField } from './ImageUploadField';
 import { MobileMenuPreview } from './MobileMenuPreview';
 
 interface DesignStudioViewProps {
@@ -574,22 +576,16 @@ export function DesignStudioView({
 
           {subTab === 'branding' && (
             <div className="space-y-6">
-              {/* Brand Logo URL */}
+              {/* Brand Logo Upload */}
               <div>
-                <label className="block space-y-1.5 text-[13px] font-semibold text-[#24160F]">
-                  <span>{dict.design.logoUrlLabel}</span>
-                  <input
-                    type="url"
-                    dir="ltr"
-                    placeholder="https://example.com/logo.png"
-                    value={design.logoUrl ?? ''}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      patchDesign({ logoUrl: raw ? sanitizeHttpsUrl(raw) || raw : '' });
-                    }}
-                    className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 font-mono-nums text-[12.5px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
-                  />
-                </label>
+                <ImageUploadField
+                  label={dict.design.logoUrlLabel}
+                  value={design.logoUrl ?? ''}
+                  language={language}
+                  maxDimension={420}
+                  preserveTransparency
+                  onChange={(next) => patchDesign({ logoUrl: sanitizeImageSource(next) })}
+                />
               </div>
 
               {/* Custom Color Palette */}

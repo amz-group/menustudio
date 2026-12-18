@@ -56,6 +56,7 @@ import { AnalyticsView } from './components/AnalyticsView';
 import { PlansSettingsView, type RedeemResult } from './components/PlansSettingsView';
 import { AdminPortalView } from './components/AdminPortalView';
 import { ProfileView, type ProfileEditableFields } from './components/ProfileView';
+import { AboutView } from './components/AboutView';
 import { CreateMenuModal } from './components/CreateMenuModal';
 import { MobileMenuPreview } from './components/MobileMenuPreview';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
@@ -919,6 +920,8 @@ function StudioApp() {
                   onSignOut={handleSignOut}
                 />
               )}
+
+              {activeView === 'about' && <AboutView language={profile.language} />}
             </>
           )}
         </main>

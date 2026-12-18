@@ -3,6 +3,7 @@ import {
   Crown,
   FolderKanban,
   Home,
+  Info,
   Palette,
   QrCode,
   ScrollText,
@@ -49,6 +50,7 @@ export function Sidebar({
     { id: 'analytics', label: dict.nav.analytics, icon: BarChart3 },
     { id: 'profile', label: dict.nav.profile, icon: UserCircle2 },
     { id: 'settings', label: dict.nav.settings, icon: Settings },
+    { id: 'about', label: dict.nav.about, icon: Info },
   ];
 
   const handleSelect = (view: AppView) => {

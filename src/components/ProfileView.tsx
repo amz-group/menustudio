@@ -3,7 +3,6 @@ import type { User } from 'firebase/auth';
 import {
   AlertCircle,
   Building2,
-  Camera,
   CheckCircle2,
   Cloud,
   Crown,
@@ -36,6 +35,8 @@ import {
   formatAuthErrorMessage,
   resendVerificationEmail,
 } from '../lib/firebase';
+import { isValidImageSource, sanitizeImageSource } from '../utils/imageUpload';
+import { ImageUploadField } from './ImageUploadField';
 
 export type ProfileEditableFields = Pick<
   Partial<WorkspaceProfile>,
@@ -88,7 +89,6 @@ export function ProfileView({
   const [currency, setCurrency] = useState<CurrencyCode>(profile.currency);
   const [avatarBroken, setAvatarBroken] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
-  const [photoUrlError, setPhotoUrlError] = useState<string | null>(null);
 
   // Verification email state
   const [sendingVerification, setSendingVerification] = useState(false);
@@ -140,7 +140,7 @@ export function ProfileView({
   );
 
   const effectiveAvatar =
-    !avatarBroken && photoUrl.trim() && /^https:\/\/.*/.test(photoUrl.trim())
+    !avatarBroken && isValidImageSource(photoUrl.trim())
       ? photoUrl.trim()
       : !avatarBroken && user?.photoURL
       ? user.photoURL
@@ -157,17 +157,7 @@ export function ProfileView({
 
   const handleProfileSave = (e: React.FormEvent) => {
     e.preventDefault();
-    setPhotoUrlError(null);
-
-    const trimmedPhoto = photoUrl.trim();
-    if (trimmedPhoto && !/^https:\/\/.+/.test(trimmedPhoto)) {
-      setPhotoUrlError(
-        isCkb
-          ? 'لینکی وێنەی پڕۆفایل دەبێت بە https:// دەست پێ بکات.'
-          : 'Profile photo URL must start with https://'
-      );
-      return;
-    }
+    const safePhoto = sanitizeImageSource(photoUrl);
 
     onSaveProfile({
       displayName: displayName.trim().slice(0, 80),
@@ -175,7 +165,7 @@ export function ProfileView({
       phone: phone.trim().slice(0, 40),
       city: city.trim().slice(0, 80),
       bio: bio.trim().slice(0, 240),
-      photoUrl: trimmedPhoto.slice(0, 500),
+      photoUrl: safePhoto,
       language,
       currency,
     });
@@ -557,28 +547,17 @@ export function ProfileView({
             />
           </label>
 
-          <label className="block space-y-1.5 text-[12.5px] font-medium text-[#5A483B]">
-            <span className="inline-flex items-center gap-1.5">
-              <Camera className="h-3.5 w-3.5 text-[#A67B35]" />
-              {isCkb ? 'لینکی وێنەی پڕۆفایل (ئارەزوومەندانە)' : 'Avatar Image URL (Optional)'}
-            </span>
-            <input
-              type="url"
-              dir="ltr"
-              value={photoUrl}
-              onChange={(e) => {
-                setPhotoUrl(e.target.value);
-                setAvatarBroken(false);
-                if (photoUrlError) setPhotoUrlError(null);
-              }}
-              maxLength={500}
-              placeholder="https://..."
-              className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-start text-[13px] text-[#24160F] placeholder:text-[#A49382] focus:border-[#B0843B] focus:outline-none"
-            />
-            {photoUrlError && (
-              <span className="block text-[12px] text-[#8E2A22]">{photoUrlError}</span>
-            )}
-          </label>
+          <ImageUploadField
+            label={isCkb ? 'وێنەی پڕۆفایل (ئارەزوومەندانە)' : 'Profile Photo (Optional)'}
+            value={photoUrl}
+            language={profile.language}
+            shape="circle"
+            maxDimension={420}
+            onChange={(next) => {
+              setPhotoUrl(next);
+              setAvatarBroken(false);
+            }}
+          />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block space-y-1.5 text-[12.5px] font-medium text-[#5A483B]">

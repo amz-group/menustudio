@@ -46,6 +46,7 @@ import type {
   WorkspaceProfile,
 } from '../types';
 import { resolveDesignOptions, sanitizeDesignOptionsForCloud } from '../utils/designOptions';
+import { sanitizeImageSource } from '../utils/imageUpload';
 import { computeExpiryIso, isValidLicenseKeyFormat, normalizeLicenseKey } from '../utils/licenses';
 
 const app = initializeApp(firebaseConfig);
@@ -347,8 +348,7 @@ export async function loadOrCreateProfile(
     }
     const now = new Date().toISOString();
     const safeName = fallbackName.slice(0, 80) || 'KRD Menu Studio';
-    const safePhoto =
-      fallbackPhoto && /^https:\/\/.*/.test(fallbackPhoto) ? fallbackPhoto.slice(0, 500) : '';
+    const safePhoto = sanitizeImageSource(fallbackPhoto);
     await setDoc(ref, {
       uid,
       businessName: safeName.slice(0, 100),
@@ -398,10 +398,7 @@ export async function saveProfilePreferencesCloud(
 ) {
   const path = `users/${profile.uid}`;
   try {
-    const safePhoto =
-      profile.photoUrl && /^https:\/\/.*/.test(profile.photoUrl.trim())
-        ? profile.photoUrl.trim().slice(0, 500)
-        : '';
+    const safePhoto = sanitizeImageSource(profile.photoUrl);
     await updateDoc(doc(db, 'users', profile.uid), {
       businessName: (profile.businessName.trim() || 'KRD Menu Studio').slice(0, 100),
       displayName: (profile.displayName ?? '').trim().slice(0, 80),
@@ -787,7 +784,7 @@ export async function createFullMenuCloud(menu: DigitalMenu): Promise<void> {
         description: (item.description ?? '').slice(0, 240),
         price: Math.max(0, Number(item.price) || 0),
         imagePreset: item.imagePreset,
-        imageUrl: item.imageUrl && /^https:\/\/.*/.test(item.imageUrl) ? item.imageUrl.slice(0, 500) : '',
+        imageUrl: sanitizeImageSource(item.imageUrl),
         available: Boolean(item.available),
         featured: Boolean(item.featured),
         sortOrder: Math.max(0, Math.round(item.sortOrder)),
@@ -888,8 +885,7 @@ export async function deleteCategoryCloud(menuId: string, catId: string): Promis
 export async function upsertItemCloud(item: MenuItem, isNew: boolean, newItemCount?: number): Promise<void> {
   const path = `menus/${item.menuId}/items/${item.id}`;
   try {
-    const safeUrl =
-      item.imageUrl && /^https:\/\/.*/.test(item.imageUrl) ? item.imageUrl.slice(0, 500) : '';
+    const safeUrl = sanitizeImageSource(item.imageUrl);
     if (isNew) {
       const batch = writeBatch(db);
       batch.set(doc(db, `menus/${item.menuId}/items`, item.id), {

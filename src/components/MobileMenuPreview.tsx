@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CakeSlice,
   ChevronLeft,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { CategoryIconKey, DigitalMenu } from '../types';
 import { formatPrice } from '../utils/plans';
+import { isValidImageSource } from '../utils/imageUpload';
 import { getThemeConfig } from '../utils/themes';
 import {
   getFontFamilyCss,
@@ -83,7 +84,11 @@ export function MobileMenuPreview({
       ? 'h-44'
       : 'h-34';
 
-  const hasCustomLogo = Boolean(design.logoUrl && !logoFailed);
+  const hasCustomLogo = Boolean(isValidImageSource(design.logoUrl) && !logoFailed);
+
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [design.logoUrl]);
 
   const venueBadge = (
     <div

@@ -2,10 +2,13 @@ import { useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
+  Copy,
   Crown,
   Globe,
   KeyRound,
   LogOut,
+  MessageCircle,
+  Phone,
   ShieldCheck,
   Sparkles,
   X,
@@ -46,6 +49,14 @@ function formatDateShort(iso?: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+const SALES_PHONE_DISPLAY = '0751 532 9774';
+const SALES_TEL_HREF = 'tel:+9647515329774';
+const SALES_WHATSAPP_NUMBER = '9647515329774';
+
+function buildWhatsAppUrl(message: string): string {
+  return `https://wa.me/${SALES_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 export function PlansSettingsView({
   profile,
   menuCount,
@@ -56,16 +67,34 @@ export function PlansSettingsView({
   onSignOut,
 }: PlansSettingsViewProps) {
   const dict = getDict(profile.language);
+  const isCkb = profile.language === 'ckb';
   const plans: PlanId[] = ['free', 'pro', 'business'];
 
   const keyInputRef = useRef<HTMLInputElement | null>(null);
   const activationSectionRef = useRef<HTMLElement | null>(null);
   const [keyInput, setKeyInput] = useState('');
   const [redeemLoading, setRedeemLoading] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
   const [redeemFeedback, setRedeemFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+
+  const handleCopyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(SALES_PHONE_DISPLAY);
+      setCopiedPhone(true);
+      window.setTimeout(() => setCopiedPhone(false), 2200);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const generalOrderUrl = buildWhatsAppUrl(
+    isCkb
+      ? `سڵاو، دەمەوێت پاکێجێک بکڕم لە KRD Menu Studio (${userEmail ?? profile.businessName}).`
+      : `Hello, I would like to purchase a plan for KRD Menu Studio (${userEmail ?? profile.businessName}).`
+  );
 
   const focusKeyActivation = () => {
     activationSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -238,13 +267,30 @@ export function PlansSettingsView({
                 </dl>
               </div>
 
-              <button
-                type="button"
-                onClick={() => void onDowngradeToFree()}
-                className="mt-5 w-full rounded-xl border border-white/15 bg-white/5 py-2 text-[12.5px] font-medium text-[#E5D3B3] transition-colors hover:bg-white/10"
-              >
-                {dict.licensing.switchToFree}
-              </button>
+              <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4">
+                <div className="flex items-center justify-between gap-2 text-[12px] text-[#D8C7B0]">
+                  <span>
+                    {isCkb ? 'بۆ نوێکردنەوە یان بەرزکردنەوەی پاکێج:' : 'Renew or upgrade via:'}
+                  </span>
+                  <a
+                    href={generalOrderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    dir="ltr"
+                    className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#F4D898] hover:underline"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>{SALES_PHONE_DISPLAY}</span>
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void onDowngradeToFree()}
+                  className="w-full rounded-xl border border-white/15 bg-white/5 py-2 text-[12.5px] font-medium text-[#E5D3B3] transition-colors hover:bg-white/10"
+                >
+                  {dict.licensing.switchToFree}
+                </button>
+              </div>
             </>
           ) : (
             <div className="flex h-full flex-col justify-between">
@@ -252,18 +298,18 @@ export function PlansSettingsView({
                 <div className="flex items-center gap-2 text-[#DFB86B]">
                   <Sparkles className="h-4 w-4" />
                   <span className="text-[12px] font-semibold">
-                    {profile.language === 'ckb' ? 'چۆنیەتی بەرزکردنەوەی پلان' : 'How Activation Works'}
+                    {isCkb ? 'چۆنیەتی کڕین و چالاککردنی پاکێج' : 'How to Buy & Activate a Package'}
                   </span>
                 </div>
-                <ol className="mt-4 space-y-3 text-[12.5px] leading-relaxed text-[#E7D8C3]">
+                <ol className="mt-4 space-y-2.5 text-[12.5px] leading-relaxed text-[#E7D8C3]">
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#B0843B]/25 font-mono-nums text-[11px] font-bold text-[#F0CE84]">
                       1
                     </span>
                     <span>
-                      {profile.language === 'ckb'
-                        ? 'پلانی پڕۆ یان بزنس هەڵبژێرە بەپێی قەبارەی چێشتخانە یان کافیەکەت.'
-                        : 'Pick Pro or Business depending on how many menus and custom brand palettes you need.'}
+                      {isCkb
+                        ? 'پاکێجی پڕۆ یان بزنس هەڵبژێرە و پەیوەندیمان پێوە بکە.'
+                        : 'Choose Pro or Business and contact us directly.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -271,9 +317,9 @@ export function PlansSettingsView({
                       2
                     </span>
                     <span>
-                      {profile.language === 'ckb'
-                        ? 'پارەدان ئەنجام بدە لە ڕێگەی FIB، FastPay یان ZainCash و کلیلی تاک-بەکارهێنان وەربگرە.'
-                        : 'Complete payment via FIB, FastPay, or ZainCash to receive your single-use activation key.'}
+                      {isCkb
+                        ? 'پارەدان لە ڕێگەی FIB یان FastPay ئەنجام بدە و کلیلی تایبەت وەربگرە.'
+                        : 'Pay via FIB or FastPay to receive your unique activation key.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -281,18 +327,75 @@ export function PlansSettingsView({
                       3
                     </span>
                     <span>
-                      {profile.language === 'ckb'
-                        ? 'کلیلەکە لە خانەی تەنیشت بنووسە — پلانەکەت یەکسەر چالاک دەبێت.'
-                        : 'Enter the key on the left — your upgraded limits and custom themes unlock immediately.'}
+                      {isCkb
+                        ? 'کلیلەکە لە خانەی تەنیشت بنووسە — پاکێجەکەت یەکسەر چالاک دەبێت.'
+                        : 'Enter the key on the left — your upgraded limits unlock immediately.'}
                     </span>
                   </li>
                 </ol>
               </div>
-              <p className="mt-4 border-t border-white/10 pt-3 text-[11.5px] text-[#C8B293]">
-                {profile.language === 'ckb'
-                  ? 'هەر کلیلێک تەنها یەکجار کاردەکات و بە هەژمارەکەتەوە دەبەسترێتەوە.'
-                  : 'Every activation key is single-use and securely bound to your studio account.'}
-              </p>
+
+              {/* Direct Package Purchase Contact Card */}
+              <div className="mt-5 rounded-xl border border-[#DFB86B]/35 bg-white/6 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11.5px] font-medium text-[#D8C7B0]">
+                    {isCkb
+                      ? 'ژمارەی کڕینی پاکێج (واتسئاپ و هەموو ئەپەکان):'
+                      : 'Package Purchase (WhatsApp & all apps):'}
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <span
+                    dir="ltr"
+                    className="inline-block font-mono text-[17px] font-bold tracking-wider text-[#F4D898] tabular-nums"
+                  >
+                    {SALES_PHONE_DISPLAY}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyPhone()}
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-medium text-[#FAF0DD] hover:bg-white/15"
+                  >
+                    {copiedPhone ? (
+                      <Check className="h-3 w-3 text-[#8DD4A6]" />
+                    ) : (
+                      <Copy className="h-3 w-3 text-[#DFB86B]" />
+                    )}
+                    <span>
+                      {copiedPhone
+                        ? isCkb
+                          ? 'کۆپی کرا'
+                          : 'Copied'
+                        : isCkb
+                        ? 'کۆپی'
+                        : 'Copy'}
+                    </span>
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] text-[#C8B293]">
+                  {isCkb
+                    ? 'چالاکە لەسەر واتسئاپ، ڤایبەر، تێلیگرام، FastPay و FIB'
+                    : 'Available on WhatsApp, Viber, Telegram, FastPay & FIB'}
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <a
+                    href={generalOrderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-brass inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-semibold"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>{isCkb ? 'واتسئاپ' : 'WhatsApp'}</span>
+                  </a>
+                  <a
+                    href={SALES_TEL_HREF}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#DFB86B]/40 bg-white/8 px-3 py-2 text-[12px] font-medium text-[#FAF0DD] transition-colors hover:bg-white/15"
+                  >
+                    <Phone className="h-3.5 w-3.5 text-[#DFB86B]" />
+                    <span>{isCkb ? 'پەیوەندی' : 'Call'}</span>
+                  </a>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -423,25 +526,52 @@ export function PlansSettingsView({
                   {isCurrent ? dict.plans.currentPlan : dict.licensing.switchToFree}
                 </button>
               ) : (
-                <button
-                  type="button"
-                  disabled={isCurrent}
-                  onClick={focusKeyActivation}
-                  className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold transition-colors ${
-                    isCurrent
-                      ? isFeatured
-                        ? 'border border-[#B0843B]/40 bg-white/10 text-[#E5D3B3]'
-                        : 'border border-[#D5C5AD] bg-[#EFE6D8] text-[#6C5A4C]'
-                      : isFeatured
-                      ? 'btn-brass'
-                      : 'border border-[#C9B390] bg-white text-[#24160F] hover:bg-[#F3ECE1]'
-                  }`}
-                >
-                  {!isCurrent && <KeyRound className="h-4 w-4" />}
-                  <span>
-                    {isCurrent ? dict.plans.currentPlan : dict.licensing.activateViaKey}
-                  </span>
-                </button>
+                <div className="mt-6 space-y-2">
+                  {!isCurrent && (
+                    <a
+                      href={buildWhatsAppUrl(
+                        isCkb
+                          ? `سڵاو، دەمەوێت ${dict.plans[planKey]} بکڕم بۆ هەژمارەکەم (${userEmail ?? profile.businessName}) لە KRD Menu Studio.`
+                          : `Hello, I would like to buy the ${dict.plans[planKey]} for my account (${userEmail ?? profile.businessName}) on KRD Menu Studio.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold transition-colors ${
+                        isFeatured
+                          ? 'btn-brass'
+                          : 'bg-[#21130C] text-[#FAF0DD] hover:bg-[#311D13]'
+                      }`}
+                    >
+                      <MessageCircle
+                        className={`h-4 w-4 ${isFeatured ? '' : 'text-[#DFB86B]'}`}
+                      />
+                      <span>
+                        {isCkb
+                          ? `کڕینی پاکێج (${SALES_PHONE_DISPLAY})`
+                          : `Buy Package (${SALES_PHONE_DISPLAY})`}
+                      </span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isCurrent}
+                    onClick={focusKeyActivation}
+                    className={`inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[12.5px] font-semibold transition-colors ${
+                      isCurrent
+                        ? isFeatured
+                          ? 'border border-[#B0843B]/40 bg-white/10 text-[#E5D3B3]'
+                          : 'border border-[#D5C5AD] bg-[#EFE6D8] text-[#6C5A4C]'
+                        : isFeatured
+                        ? 'border border-[#DFB86B]/45 bg-white/8 text-[#FAF0DD] hover:bg-white/15'
+                        : 'border border-[#C9B390] bg-white text-[#24160F] hover:bg-[#F3ECE1]'
+                    }`}
+                  >
+                    {!isCurrent && <KeyRound className="h-3.5 w-3.5" />}
+                    <span>
+                      {isCurrent ? dict.plans.currentPlan : dict.licensing.activateViaKey}
+                    </span>
+                  </button>
+                </div>
               )}
             </div>
           );
