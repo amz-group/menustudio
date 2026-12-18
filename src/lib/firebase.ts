@@ -1,8 +1,10 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import {
@@ -39,6 +41,7 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export enum OperationType {
   CREATE = 'create',
@@ -104,7 +107,51 @@ async function testConnection() {
 void testConnection();
 
 export async function signInWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (error) {
+    const code = (error as { code?: string })?.code ?? '';
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/operation-not-supported-in-this-environment'
+    ) {
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function completeGoogleRedirectSignIn() {
+  try {
+    return await getRedirectResult(auth);
+  } catch (error) {
+    throw error;
+  }
+}
+
+export function formatAuthErrorMessage(error: unknown, language: 'ckb' | 'en'): string {
+  const code = (error as { code?: string })?.code ?? '';
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  if (code === 'auth/unauthorized-domain') {
+    return language === 'ckb'
+      ? `ئەم دۆمەینە (${host}) لە Firebase ڕێگەپێنەدراوە. لە Firebase Console > Authentication > Settings > Authorized domains ئەم دۆمەینە زیاد بکە.`
+      : `Domain "${host}" is not authorized in Firebase. Add it under Firebase Console > Authentication > Settings > Authorized domains.`;
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return language === 'ckb'
+      ? 'پەنجەرەی چوونەژوورەوەی Google داخرا پێش تەواوبوون.'
+      : 'Google sign-in popup was closed before finishing.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return language === 'ckb'
+      ? 'کێشەی ئینتەرنێت هەیە، تکایە دووبارە هەوڵبدەرەوە.'
+      : 'Network error during sign-in. Please try again.';
+  }
+  return language === 'ckb'
+    ? `چوونەژوورەوە سەرکەوتوو نەبوو${code ? ` (${code})` : ''}`
+    : `Sign-in failed${code ? ` (${code})` : ''}`;
 }
 
 export async function signOutUser() {

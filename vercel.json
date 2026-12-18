@@ -1,0 +1,19 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|pwa-|apple-touch-icon|favicon|manifest\\.webmanifest|sw\\.js|workbox-|registerSW\\.js).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

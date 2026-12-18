@@ -26,6 +26,7 @@ import { canCreateMenu, filterMenus, getPlanLimits } from './utils/plans';
 import { SEED_MENUS } from './utils/seedData';
 import {
   auth,
+  completeGoogleRedirectSignIn,
   createActivationKeyCloud,
   createFullMenuCloud,
   deleteActivationKeyCloud,
@@ -36,6 +37,7 @@ import {
   fetchActivationKeysCloud,
   fetchOwnerMenusCloud,
   fetchPublishedMenuBySlug,
+  formatAuthErrorMessage,
   loadOrCreateProfile,
   redeemActivationKeyCloud,
   revokeActivationKeyCloud,
@@ -132,6 +134,7 @@ function StudioApp() {
   // Firebase Auth state
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const isAdmin = Boolean(
     user &&
       user.email?.toLowerCase() === STUDIO_ADMIN_EMAIL.toLowerCase() &&
@@ -190,11 +193,18 @@ function StudioApp() {
     }
   }, [activationKeys, user]);
 
-  // Listen to Firebase Auth state
+  // Listen to Firebase Auth state & complete redirect sign-in (mobile/PWA/Vercel fallback)
   useEffect(() => {
+    completeGoogleRedirectSignIn().catch((err) => {
+      const currentLang: AppLanguage = document.documentElement.lang === 'en' ? 'en' : 'ckb';
+      const msg = formatAuthErrorMessage(err, currentLang);
+      setAuthError(msg);
+      setNoticeMessage(msg);
+    });
     const unsub = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setAuthReady(true);
+      if (firebaseUser) setAuthError(null);
     });
     return unsub;
   }, []);
@@ -623,14 +633,13 @@ function StudioApp() {
   };
 
   const handleSignIn = async () => {
+    setAuthError(null);
     try {
       await signInWithGoogle();
-    } catch {
-      showNotice(
-        profile.language === 'ckb'
-          ? 'چوونەژوورەوە سەرکەوتوو نەبوو'
-          : 'Sign-in was cancelled or failed'
-      );
+    } catch (err) {
+      const msg = formatAuthErrorMessage(err, profile.language);
+      setAuthError(msg);
+      showNotice(msg);
     }
   };
 
@@ -666,6 +675,7 @@ function StudioApp() {
           onDeleteKey={handleDeleteKey}
           onSignIn={handleSignIn}
           onSignOut={handleSignOut}
+          authError={authError}
         />
         <OfflineIndicator language={profile.language} />
       </>

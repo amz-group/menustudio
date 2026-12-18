@@ -44,6 +44,7 @@ interface AdminPortalViewProps {
   onDeleteKey: (code: string) => Promise<void>;
   onSignIn: () => void;
   onSignOut: () => void;
+  authError?: string | null;
 }
 
 function formatDateShort(iso?: string): string {
@@ -69,6 +70,7 @@ export function AdminPortalView({
   onDeleteKey,
   onSignIn,
   onSignOut,
+  authError,
 }: AdminPortalViewProps) {
   const dict = getDict(language);
   const isKurdish = language === 'ckb';
@@ -190,6 +192,15 @@ export function AdminPortalView({
                 ? 'ئەم لینکە تەنها بۆ بەڕێوەبەری سەرەکی KRD Menu Studio تایبەتە بۆ دروستکردن و بەڕێوەبردنی کلیلەکانی ئەکتیڤکردن. تکایە بە هەژماری Google ی ئەدمین بچۆرە ژوورەوە.'
                 : 'This dedicated URL is restricted to the verified KRD Menu Studio administrator for issuing and managing activation keys. Sign in with your authorized Google account.'}
             </p>
+
+            {authError && (
+              <div
+                role="alert"
+                className="mt-4 rounded-xl border border-[#C95C52]/50 bg-[#A43B31]/20 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#FFD2CD]"
+              >
+                {authError}
+              </div>
+            )}
 
             <button
               type="button"
