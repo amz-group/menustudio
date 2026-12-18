@@ -2,11 +2,16 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Private workspace settings, subscription tier, and active activation key metadata for a studio owner.",
+      "description": "Private user profile, workspace settings, subscription tier, and active activation key metadata for a studio owner.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "businessName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
         "plan": { "type": "string", "enum": ["free", "pro", "business"] },
         "activeLicenseKey": { "type": "string", "maxLength": 32, "pattern": "^KRD-(PRO|BIZ)-[A-Z0-9]{4}-[A-Z0-9]{4}$" },
         "licenseActivatedAt": { "type": "string", "maxLength": 40 },

@@ -11,7 +11,7 @@ export interface Dictionary {
     design: string;
     qr: string;
     analytics: string;
-    ai: string;
+    profile: string;
     settings: string;
   };
   searchPlaceholder: string;
@@ -78,7 +78,6 @@ export interface Dictionary {
     themesLimit: string;
     customBrand: string;
     svgExport: string;
-    aiConsultant: string;
     watermarkFree: string;
     included: string;
     notIncluded: string;
@@ -220,25 +219,9 @@ export interface Dictionary {
     useKeyQuick: string;
     noKeysYet: string;
   };
-  ai: {
-    title: string;
-    subtitle: string;
-    venueTypeLabel: string;
-    conceptLabel: string;
-    conceptPlaceholder: string;
-    generateBtn: string;
-    generating: string;
-    applyAsMenu: string;
-    strategyTitle: string;
-    thinkingSummary: string;
-    samplePromptRestaurant: string;
-    samplePromptCafe: string;
-    samplePromptSweets: string;
-  };
   auth: {
     signInGoogle: string;
     signOut: string;
-    guestMode: string;
     syncedCloud: string;
   };
   common: {
@@ -269,7 +252,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       design: 'دیزاین و شێواز',
       qr: 'کۆدی QR',
       analytics: 'ئامارەکان',
-      ai: 'ڕاوێژکاری AI',
+      profile: 'پڕۆفایل',
       settings: 'پلان و ڕێکخستن',
     },
     searchPlaceholder: 'گەڕان لە مێنوو، بەرهەم یان بەشەکان...',
@@ -336,7 +319,6 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       themesLimit: 'شێوازی دیزاین',
       customBrand: 'ڕەنگی براند و لۆگۆ',
       svgExport: 'داگرتنی QR بە SVG',
-      aiConsultant: 'ڕاوێژکاری مێنووی AI',
       watermarkFree: 'لادانی نیشانەی ستۆدیۆ',
       included: 'بەردەستە',
       notIncluded: 'بەردەست نییە',
@@ -478,25 +460,9 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       useKeyQuick: 'تاقیکردنەوە',
       noKeysYet: 'هێشتا هیچ کلیلێک دروست نەکراوە.',
     },
-    ai: {
-      title: 'ڕاوێژکاری زیرەکی مێنوو',
-      subtitle: 'بیرۆکەی چێشتخانە، کافی یان شیرینەمەنیەکەت بنووسە با بە بیرکردنەوەی قووڵ مێنووی تەواو و نرخ پێشنیار بکات.',
-      venueTypeLabel: 'جۆری شوێن',
-      conceptLabel: 'وەسفی شوێن و کڕیارەکان',
-      conceptPlaceholder: 'بۆ نموونە: شیرینەمەنییەکی شاهانە لە هەولێر تایبەت بە بەکلاوای فستق، کۆنافا و کێکی مۆدێرن...',
-      generateBtn: 'دروستکردنی پلان بە AI',
-      generating: 'لە حاڵەتی بیرکردنەوەی قووڵ و داڕشتندایە...',
-      applyAsMenu: 'زیادکردن وەک مێنووی نوێ',
-      strategyTitle: 'ستراتیژی نرخ و دیزاین',
-      thinkingSummary: 'پوختەی شیکردنەوە',
-      samplePromptRestaurant: 'چێشتخانەیەکی کەباب و گۆشت بە شێوازی شاهانە لە سلێمانی',
-      samplePromptCafe: 'کۆفی شۆپێکی سپێشالتی بۆ گەنجان لە دهۆک',
-      samplePromptSweets: 'شیرینەمەنی بەکلاوا، کۆنافا و کێکی فەرەنسی لە هەولێر',
-    },
     auth: {
       signInGoogle: 'چوونەژوورەوە بە Google',
       signOut: 'چوونەدەرەوە',
-      guestMode: 'دۆخی پێشبینین (Local)',
       syncedCloud: 'پەیوەست بە Cloud',
     },
     common: {
@@ -525,7 +491,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       design: 'Menu Design',
       qr: 'QR Codes',
       analytics: 'Analytics',
-      ai: 'AI Architect',
+      profile: 'Profile',
       settings: 'Plans & Settings',
     },
     searchPlaceholder: 'Search menus, products, or categories...',
@@ -592,7 +558,6 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       themesLimit: 'Design themes',
       customBrand: 'Custom brand accent',
       svgExport: 'QR SVG export',
-      aiConsultant: 'AI Menu Architect',
       watermarkFree: 'Remove studio footer',
       included: 'Included',
       notIncluded: 'Locked',
@@ -734,25 +699,9 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       useKeyQuick: 'Fill Key',
       noKeysYet: 'No activation keys issued yet.',
     },
-    ai: {
-      title: 'AI Menu Architect',
-      subtitle: 'Describe your restaurant, cafe, or sweets shop and receive a structured menu blueprint with deep-thinking pricing strategy.',
-      venueTypeLabel: 'Venue Type',
-      conceptLabel: 'Concept & Target Guests',
-      conceptPlaceholder: 'Example: A luxury pistachio baklava and kunafa boutique in Erbil targeting families and evening coffee guests...',
-      generateBtn: 'Generate Menu Blueprint',
-      generating: 'Thinking deeply & designing menu...',
-      applyAsMenu: 'Create Menu from Blueprint',
-      strategyTitle: 'Positioning & Pricing Strategy',
-      thinkingSummary: 'Reasoning Summary',
-      samplePromptRestaurant: 'Upscale Kurdish grill and kebab house in Sulaymaniyah',
-      samplePromptCafe: 'Specialty espresso bar & minimalist roastery in Duhok',
-      samplePromptSweets: 'Luxury baklava, kunafa, and French patisserie in Erbil',
-    },
     auth: {
       signInGoogle: 'Sign in with Google',
       signOut: 'Sign Out',
-      guestMode: 'Local Preview Mode',
       syncedCloud: 'Cloud Synced',
     },
     common: {

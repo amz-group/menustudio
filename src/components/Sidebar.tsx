@@ -8,7 +8,7 @@ import {
   ScrollText,
   Settings,
   ShoppingBag,
-  Sparkles,
+  UserCircle2,
   X,
 } from 'lucide-react';
 import type { AppLanguage, AppView, PlanId } from '../types';
@@ -47,7 +47,7 @@ export function Sidebar({
     { id: 'design', label: dict.nav.design, icon: Palette },
     { id: 'qr', label: dict.nav.qr, icon: QrCode },
     { id: 'analytics', label: dict.nav.analytics, icon: BarChart3 },
-    { id: 'ai', label: dict.nav.ai, icon: Sparkles },
+    { id: 'profile', label: dict.nav.profile, icon: UserCircle2 },
     { id: 'settings', label: dict.nav.settings, icon: Settings },
   ];
 

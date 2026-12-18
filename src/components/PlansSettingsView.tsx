@@ -5,7 +5,6 @@ import {
   Crown,
   Globe,
   KeyRound,
-  LogIn,
   LogOut,
   ShieldCheck,
   Sparkles,
@@ -31,14 +30,12 @@ export interface RedeemResult {
 interface PlansSettingsViewProps {
   profile: WorkspaceProfile;
   menuCount: number;
-  isSignedIn: boolean;
   userEmail?: string | null;
   onUpdatePreferences: (
     partial: Pick<Partial<WorkspaceProfile>, 'businessName' | 'language' | 'currency'>
   ) => void;
   onDowngradeToFree: () => Promise<void>;
   onRedeemKey: (rawCode: string) => Promise<RedeemResult>;
-  onSignIn: () => void;
   onSignOut: () => void;
 }
 
@@ -52,12 +49,10 @@ function formatDateShort(iso?: string): string {
 export function PlansSettingsView({
   profile,
   menuCount,
-  isSignedIn,
   userEmail,
   onUpdatePreferences,
   onDowngradeToFree,
   onRedeemKey,
-  onSignIn,
   onSignOut,
 }: PlansSettingsViewProps) {
   const dict = getDict(profile.language);
@@ -503,36 +498,21 @@ export function PlansSettingsView({
 
         <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
           <div>
-            <h2 className="text-[16px] font-bold text-[#24160F]">
-              {isSignedIn ? dict.auth.syncedCloud : dict.auth.guestMode}
-            </h2>
+            <h2 className="text-[16px] font-bold text-[#24160F]">{dict.auth.syncedCloud}</h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-[#6C5A4C]">
-              {isSignedIn
-                ? `${userEmail ?? ''}`
-                : profile.language === 'ckb'
-                ? 'بۆ پاشەکەوتکردنی هەمیشەیی مێنووەکانت لە هەور (Cloud) و دروستکردنی لینکی QR بۆ هەموو ئامێرەکان، بە هەژماری Google بچۆرە ژوورەوە.'
-                : 'Sign in with Google to sync your menus to Firestore and serve live QR links across devices.'}
+              <span dir="ltr" className="inline-block font-mono text-[12.5px]">
+                {userEmail ?? ''}
+              </span>
             </p>
           </div>
-          {isSignedIn ? (
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#D5C5AD] bg-white px-4 py-2.5 text-[13px] font-medium text-[#24160F] hover:bg-[#EFE6D8]"
-            >
-              <LogOut className="h-4 w-4" />
-              <span>{dict.auth.signOut}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="btn-brass inline-flex w-fit items-center gap-2 rounded-xl px-5 py-2.5 text-[13px] font-semibold"
-            >
-              <LogIn className="h-4 w-4" />
-              <span>{dict.auth.signInGoogle}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#D5C5AD] bg-white px-4 py-2.5 text-[13px] font-medium text-[#24160F] hover:bg-[#EFE6D8]"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>{dict.auth.signOut}</span>
+          </button>
         </div>
       </section>
     </div>

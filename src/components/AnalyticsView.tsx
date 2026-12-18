@@ -24,6 +24,11 @@ export function AnalyticsView({ menus, language }: AnalyticsViewProps) {
   const dict = getDict(language);
   const kpis = computeStudioKpis(menus);
 
+  const chartSeries =
+    kpis.totalViews > 0
+      ? PERFORMANCE_SERIES
+      : PERFORMANCE_SERIES.map((pt) => ({ ...pt, views: 0, visitors: 0 }));
+
   const menuBarData = menus.map((m) => ({
     name: m.name.slice(0, 16),
     views: m.views || 0,
@@ -71,7 +76,7 @@ export function AnalyticsView({ menus, language }: AnalyticsViewProps) {
           </h2>
           <div className="h-[240px] w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={PERFORMANCE_SERIES} margin={{ top: 10, right: 10, left: -16, bottom: 0 }}>
+              <BarChart data={chartSeries} margin={{ top: 10, right: 10, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E9DFD1" vertical={false} />
                 <XAxis dataKey="dateLabel" tick={{ fontSize: 11, fill: '#7D6A59' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: '#7D6A59' }} axisLine={false} tickLine={false} />

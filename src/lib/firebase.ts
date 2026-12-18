@@ -1,11 +1,22 @@
 import { initializeApp } from 'firebase/app';
 import {
+  createUserWithEmailAndPassword,
+  EmailAuthProvider,
   getAuth,
   getRedirectResult,
   GoogleAuthProvider,
+  isSignInWithEmailLink,
+  reauthenticateWithCredential,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  sendSignInLinkToEmail,
+  signInWithEmailAndPassword,
+  signInWithEmailLink,
   signInWithPopup,
   signInWithRedirect,
   signOut as firebaseSignOut,
+  updatePassword,
+  updateProfile,
 } from 'firebase/auth';
 import {
   collection,
@@ -106,6 +117,8 @@ async function testConnection() {
 }
 void testConnection();
 
+const EMAIL_LINK_STORAGE_KEY = 'krd-menu-studio-email-link';
+
 export async function signInWithGoogle() {
   try {
     return await signInWithPopup(auth, googleProvider);
@@ -119,6 +132,95 @@ export async function signInWithGoogle() {
       return null;
     }
     throw error;
+  }
+}
+
+export async function signInWithEmailPassword(email: string, password: string) {
+  return signInWithEmailAndPassword(auth, email.trim(), password);
+}
+
+export async function signUpWithEmailPassword(
+  email: string,
+  password: string,
+  fullName: string
+) {
+  const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const trimmedName = fullName.trim().slice(0, 80);
+  if (trimmedName) {
+    await updateProfile(cred.user, { displayName: trimmedName }).catch(() => {});
+  }
+  await sendEmailVerification(cred.user).catch(() => {});
+  return cred;
+}
+
+export async function sendPasswordReset(email: string) {
+  return sendPasswordResetEmail(auth, email.trim());
+}
+
+export async function sendMagicEmailLink(email: string) {
+  const cleanEmail = email.trim();
+  const redirectUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '/';
+  await sendSignInLinkToEmail(auth, cleanEmail, {
+    url: redirectUrl,
+    handleCodeInApp: true,
+  });
+  try {
+    window.localStorage.setItem(EMAIL_LINK_STORAGE_KEY, cleanEmail);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function completeMagicEmailLinkSignIn() {
+  if (typeof window === 'undefined') return null;
+  const href = window.location.href;
+  if (!isSignInWithEmailLink(auth, href)) return null;
+
+  let storedEmail = '';
+  try {
+    storedEmail = window.localStorage.getItem(EMAIL_LINK_STORAGE_KEY) ?? '';
+  } catch {
+    // ignore
+  }
+  if (!storedEmail) {
+    throw { code: 'auth/missing-email-for-link' };
+  }
+  const result = await signInWithEmailLink(auth, storedEmail, href);
+  try {
+    window.localStorage.removeItem(EMAIL_LINK_STORAGE_KEY);
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } catch {
+    // ignore
+  }
+  return result;
+}
+
+export async function resendVerificationEmail() {
+  if (!auth.currentUser) throw { code: 'auth/no-current-user' };
+  return sendEmailVerification(auth.currentUser);
+}
+
+export async function changeAccountPassword(currentPassword: string, newPassword: string) {
+  const user = auth.currentUser;
+  if (!user || !user.email) throw { code: 'auth/no-current-user' };
+  const credential = EmailAuthProvider.credential(user.email, currentPassword);
+  await reauthenticateWithCredential(user, credential);
+  await updatePassword(user, newPassword);
+}
+
+export async function syncFirebaseAuthDisplayProfile(displayName?: string, photoUrl?: string) {
+  const user = auth.currentUser;
+  if (!user) return;
+  const payload: { displayName?: string; photoURL?: string } = {};
+  if (displayName && displayName.trim()) {
+    payload.displayName = displayName.trim().slice(0, 80);
+  }
+  if (photoUrl && /^https:\/\/.*/.test(photoUrl.trim())) {
+    payload.photoURL = photoUrl.trim().slice(0, 500);
+  }
+  if (Object.keys(payload).length > 0) {
+    await updateProfile(user, payload).catch(() => {});
   }
 }
 
@@ -138,6 +240,50 @@ export function formatAuthErrorMessage(error: unknown, language: 'ckb' | 'en'): 
     return language === 'ckb'
       ? `ئەم دۆمەینە (${host}) لە Firebase ڕێگەپێنەدراوە. لە Firebase Console > Authentication > Settings > Authorized domains ئەم دۆمەینە زیاد بکە.`
       : `Domain "${host}" is not authorized in Firebase. Add it under Firebase Console > Authentication > Settings > Authorized domains.`;
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return language === 'ckb'
+      ? 'ئەم شێوازەی چوونەژوورەوە لە Firebase چالاک نەکراوە. لە Firebase Console > Authentication > Sign-in method چالاکی بکە.'
+      : 'This sign-in method is not enabled yet. Enable Email/Password in Firebase Console > Authentication > Sign-in method.';
+  }
+  if (
+    code === 'auth/invalid-credential' ||
+    code === 'auth/wrong-password' ||
+    code === 'auth/user-not-found'
+  ) {
+    return language === 'ckb'
+      ? 'ئیمەیڵ یان وشەی نهێنی هەڵەیە. تکایە دووبارە بیپشکنە.'
+      : 'Incorrect email or password. Please check your credentials and try again.';
+  }
+  if (code === 'auth/email-already-in-use') {
+    return language === 'ckb'
+      ? 'ئەم ئیمەیڵە پێشتر تۆمارکراوە. دەتوانیت ڕاستەوخۆ بچیتە ژوورەوە.'
+      : 'An account with this email already exists. Try signing in instead.';
+  }
+  if (code === 'auth/weak-password') {
+    return language === 'ckb'
+      ? 'وشەی نهێنی لاوازە — لانیکەم ٦ پیت یان ژمارە بنووسە.'
+      : 'Password is too weak — please use at least 6 characters.';
+  }
+  if (code === 'auth/invalid-email') {
+    return language === 'ckb'
+      ? 'تکایە ناونیشانی ئیمەیڵێکی دروست بنووسە.'
+      : 'Please enter a valid email address.';
+  }
+  if (code === 'auth/too-many-requests') {
+    return language === 'ckb'
+      ? 'هەوڵی زۆر دراوە. تکایە کەمێک چاوەڕێ بکە پاشان دووبارە هەوڵبدە.'
+      : 'Too many attempts. Please wait a moment before trying again.';
+  }
+  if (code === 'auth/requires-recent-login') {
+    return language === 'ckb'
+      ? 'بۆ گۆڕینی وشەی نهێنی پێویستە تازە بچیتە ژوورەوە.'
+      : 'Please sign in again before changing your password.';
+  }
+  if (code === 'auth/missing-email-for-link') {
+    return language === 'ckb'
+      ? 'تکایە هەمان ئامێر بەکاربهێنە کە لینکی چوونەژوورەوەکەت لێی داواکردبوو.'
+      : 'Please open the sign-in link on the same browser where you requested it.';
   }
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
     return language === 'ckb'
@@ -172,7 +318,8 @@ function toIsoString(val: unknown): string {
 
 export async function loadOrCreateProfile(
   uid: string,
-  fallbackName: string
+  fallbackName: string,
+  fallbackPhoto?: string | null
 ): Promise<WorkspaceProfile> {
   const path = `users/${uid}`;
   try {
@@ -183,6 +330,11 @@ export async function loadOrCreateProfile(
       return {
         uid: data.uid,
         businessName: data.businessName,
+        displayName: data.displayName ?? '',
+        phone: data.phone ?? '',
+        city: data.city ?? '',
+        bio: data.bio ?? '',
+        photoUrl: data.photoUrl ?? '',
         plan: data.plan,
         activeLicenseKey: data.activeLicenseKey,
         licenseActivatedAt: data.licenseActivatedAt,
@@ -194,9 +346,17 @@ export async function loadOrCreateProfile(
       };
     }
     const now = new Date().toISOString();
+    const safeName = fallbackName.slice(0, 80) || 'KRD Menu Studio';
+    const safePhoto =
+      fallbackPhoto && /^https:\/\/.*/.test(fallbackPhoto) ? fallbackPhoto.slice(0, 500) : '';
     await setDoc(ref, {
       uid,
-      businessName: fallbackName.slice(0, 100) || 'KRD Menu Studio',
+      businessName: safeName.slice(0, 100),
+      displayName: safeName,
+      phone: '',
+      city: '',
+      bio: '',
+      photoUrl: safePhoto,
       plan: 'free',
       language: 'ckb',
       currency: 'IQD',
@@ -205,7 +365,12 @@ export async function loadOrCreateProfile(
     });
     return {
       uid,
-      businessName: fallbackName.slice(0, 100) || 'KRD Menu Studio',
+      businessName: safeName.slice(0, 100),
+      displayName: safeName,
+      phone: '',
+      city: '',
+      bio: '',
+      photoUrl: safePhoto,
       plan: 'free',
       language: 'ckb',
       currency: 'IQD',
@@ -218,16 +383,37 @@ export async function loadOrCreateProfile(
 }
 
 export async function saveProfilePreferencesCloud(
-  profile: Pick<WorkspaceProfile, 'uid' | 'businessName' | 'language' | 'currency'>
+  profile: Pick<
+    WorkspaceProfile,
+    | 'uid'
+    | 'businessName'
+    | 'displayName'
+    | 'phone'
+    | 'city'
+    | 'bio'
+    | 'photoUrl'
+    | 'language'
+    | 'currency'
+  >
 ) {
   const path = `users/${profile.uid}`;
   try {
+    const safePhoto =
+      profile.photoUrl && /^https:\/\/.*/.test(profile.photoUrl.trim())
+        ? profile.photoUrl.trim().slice(0, 500)
+        : '';
     await updateDoc(doc(db, 'users', profile.uid), {
-      businessName: profile.businessName.slice(0, 100),
+      businessName: (profile.businessName.trim() || 'KRD Menu Studio').slice(0, 100),
+      displayName: (profile.displayName ?? '').trim().slice(0, 80),
+      phone: (profile.phone ?? '').trim().slice(0, 40),
+      city: (profile.city ?? '').trim().slice(0, 80),
+      bio: (profile.bio ?? '').trim().slice(0, 240),
+      photoUrl: safePhoto,
       language: profile.language,
       currency: profile.currency,
       updatedAt: serverTimestamp(),
     });
+    await syncFirebaseAuthDisplayProfile(profile.displayName, safePhoto);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }

@@ -72,7 +72,7 @@ export type AppView =
   | 'design'
   | 'qr'
   | 'analytics'
-  | 'ai'
+  | 'profile'
   | 'settings';
 
 export type EditorTab = 'info' | 'categories' | 'products' | 'design' | 'publish';
@@ -151,6 +151,11 @@ export interface ActivationKeyRecord {
 export interface WorkspaceProfile {
   uid: string;
   businessName: string;
+  displayName?: string;
+  phone?: string;
+  city?: string;
+  bio?: string;
+  photoUrl?: string;
   plan: PlanId;
   activeLicenseKey?: string;
   licenseActivatedAt?: string;
@@ -165,22 +170,4 @@ export interface DailyMetricPoint {
   dateLabel: string;
   views: number;
   visitors: number;
-}
-
-export interface AiMenuSuggestion {
-  menuTitle: string;
-  menuSubtitle: string;
-  recommendedTheme: MenuThemeId;
-  strategyNote: string;
-  categories: Array<{
-    name: string;
-    iconKey: CategoryIconKey;
-    items: Array<{
-      name: string;
-      description: string;
-      price: number;
-      imagePreset: ImagePreset;
-      featured: boolean;
-    }>;
-  }>;
 }

@@ -59,6 +59,11 @@ export function DashboardView({
   const kpis = computeStudioKpis(menus);
   const previewMenu = selectedMenu ?? menus[0] ?? null;
 
+  const chartSeries =
+    kpis.totalViews > 0
+      ? PERFORMANCE_SERIES
+      : PERFORMANCE_SERIES.map((pt) => ({ ...pt, views: 0, visitors: 0 }));
+
   const kpiCards = [
     {
       label: dict.kpis.activeMenus,
@@ -75,15 +80,15 @@ export function DashboardView({
     {
       label: dict.kpis.totalViews,
       value: kpis.totalViews.toLocaleString('en-US'),
-      sub: '+12%',
-      positive: true,
+      sub: kpis.totalViews > 0 ? '+12%' : '',
+      positive: kpis.totalViews > 0,
       icon: Eye,
     },
     {
       label: dict.kpis.uniqueVisitors,
       value: kpis.uniqueVisitors.toLocaleString('en-US'),
-      sub: '+18%',
-      positive: true,
+      sub: kpis.uniqueVisitors > 0 ? '+18%' : '',
+      positive: kpis.uniqueVisitors > 0,
       icon: Users,
     },
   ];
@@ -182,7 +187,7 @@ export function DashboardView({
               <div className="h-[210px] w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
-                    data={PERFORMANCE_SERIES}
+                    data={chartSeries}
                     margin={{ top: 10, right: 8, left: -18, bottom: 0 }}
                   >
                     <defs>
