@@ -1,0 +1,6 @@
+{
+  "name": "KRD Menu Studio",
+  "description": "پلاتفۆرمی مۆدێرن و شاهانە بۆ دروستکردنی مێنووی چێشتخانە، شیرینەمەنی و کافی بە پشتگیری زمانی کوردی و کۆدی QR",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

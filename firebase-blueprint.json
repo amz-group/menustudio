@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private workspace settings, subscription tier, and active activation key metadata for a studio owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "plan": { "type": "string", "enum": ["free", "pro", "business"] },
+        "activeLicenseKey": { "type": "string", "maxLength": 32, "pattern": "^KRD-(PRO|BIZ)-[A-Z0-9]{4}-[A-Z0-9]{4}$" },
+        "licenseActivatedAt": { "type": "string", "maxLength": 40 },
+        "licenseExpiresAt": { "type": "string", "maxLength": 40 },
+        "language": { "type": "string", "enum": ["ckb", "en"] },
+        "currency": { "type": "string", "enum": ["IQD", "USD"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "businessName", "plan", "language", "currency", "createdAt", "updatedAt"]
+    },
+    "ActivationKey": {
+      "title": "ActivationKey",
+      "description": "Single-use license activation key issued by the studio admin to unlock Pro or Business plans.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32, "pattern": "^KRD-(PRO|BIZ)-[A-Z0-9]{4}-[A-Z0-9]{4}$" },
+        "plan": { "type": "string", "enum": ["pro", "business"] },
+        "durationDays": { "type": "integer" },
+        "status": { "type": "string", "enum": ["unused", "used", "revoked"] },
+        "note": { "type": "string", "maxLength": 140 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "redeemedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "redeemedEmail": { "type": "string", "maxLength": 160 },
+        "redeemedAt": { "type": "string", "maxLength": 40 },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "plan", "durationDays", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Menu": {
+      "title": "Menu",
+      "description": "A digital menu for a restaurant, cafe, or sweets shop with rich design options.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "subtitle": { "type": "string", "maxLength": 180 },
+        "businessType": { "type": "string", "enum": ["restaurant", "cafe", "sweets"] },
+        "themeId": { "type": "string", "enum": ["classic_luxury", "dark_elegant", "modern_clean", "coffee_vintage", "patisserie_gold"] },
+        "customAccent": { "type": "string", "maxLength": 20, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "designOptions": { "type": "object", "description": "Layout, header, card, font, radius, price, and color overrides." },
+        "currency": { "type": "string", "enum": ["IQD", "USD"] },
+        "language": { "type": "string", "enum": ["ckb", "en"] },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "coverPreset": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9_]+$" },
+        "address": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "views": { "type": "integer" },
+        "itemCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "slug", "name", "businessType", "themeId", "currency", "language", "status", "coverPreset", "views", "itemCount", "createdAt", "updatedAt"]
+    },
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "A section inside a digital menu.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "menuId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 160 },
+        "iconKey": { "type": "string", "maxLength": 32, "pattern": "^[a-z0-9_]+$" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "menuId", "name", "iconKey", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "A single dish, drink, or dessert item inside a digital menu.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "menuId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 240 },
+        "price": { "type": "number" },
+        "imagePreset": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9_]+$" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "available": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "menuId", "categoryId", "name", "price", "imagePreset", "available", "featured", "sortOrder", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner workspace preferences, active plan tier, and redeemed license key."
+    },
+    "/activationKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/ActivationKey" },
+      "description": "Single-use license keys generated by the studio admin and atomically redeemed by users."
+    },
+    "/menus/{menuId}": {
+      "schema": { "$ref": "#/entities/Menu" },
+      "description": "Digital menus owned by a user; published menus are publicly readable for QR visitors."
+    },
+    "/menus/{menuId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Ordered categories under a menu."
+    },
+    "/menus/{menuId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Menu products under a menu."
+    }
+  }
+}

@@ -1,0 +1,329 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHex(val) {
+      return val is string && val.size() <= 20 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidLicenseCode(code) {
+      return code is string && code.size() >= 16 && code.size() <= 32 && code.matches('^KRD-(PRO|BIZ)-[A-Z0-9]{4}-[A-Z0-9]{4}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'muhammadbarzan889@gmail.com';
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'businessName', 'plan', 'language', 'currency', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'businessName', 'plan', 'activeLicenseKey', 'licenseActivatedAt', 'licenseExpiresAt', 'language', 'currency', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 100
+        && data.plan in ['free', 'pro', 'business']
+        && (!('activeLicenseKey' in data) || isValidLicenseCode(data.activeLicenseKey))
+        && (!('licenseActivatedAt' in data) || (data.licenseActivatedAt is string && data.licenseActivatedAt.size() <= 40))
+        && (!('licenseExpiresAt' in data) || (data.licenseExpiresAt is string && data.licenseExpiresAt.size() <= 40))
+        && data.language in ['ckb', 'en']
+        && data.currency in ['IQD', 'USD']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivationKey(data, keyId) {
+      return data.keys().hasAll(['code', 'plan', 'durationDays', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'plan', 'durationDays', 'status', 'note', 'createdBy', 'redeemedBy', 'redeemedEmail', 'redeemedAt', 'expiresAt', 'createdAt', 'updatedAt'])
+        && isValidLicenseCode(data.code) && data.code == keyId
+        && data.plan in ['pro', 'business']
+        && data.durationDays is int && data.durationDays >= 0 && data.durationDays <= 3650
+        && data.status in ['unused', 'used', 'revoked']
+        && (!('note' in data) || (data.note is string && data.note.size() <= 140))
+        && data.createdBy is string && isValidId(data.createdBy)
+        && (!('redeemedBy' in data) || (data.redeemedBy is string && isValidId(data.redeemedBy)))
+        && (!('redeemedEmail' in data) || (data.redeemedEmail is string && data.redeemedEmail.size() <= 160))
+        && (!('redeemedAt' in data) || (data.redeemedAt is string && data.redeemedAt.size() <= 40))
+        && (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDesignOptions(opt) {
+      return opt is map
+        && opt.keys().hasOnly([
+          'layoutStyle',
+          'headerStyle',
+          'cardStyle',
+          'fontStyle',
+          'cornerRadius',
+          'priceStyle',
+          'coverHeight',
+          'showDescriptions',
+          'showImages',
+          'showFeaturedBadge',
+          'showContactFooter',
+          'logoUrl',
+          'customCanvasBg',
+          'customSurfaceBg',
+          'customHeaderBg',
+          'customTextColor'
+        ])
+        && (!('layoutStyle' in opt) || opt.layoutStyle in ['list', 'grid', 'editorial'])
+        && (!('headerStyle' in opt) || opt.headerStyle in ['hero', 'compact', 'centered_crest'])
+        && (!('cardStyle' in opt) || opt.cardStyle in ['bordered', 'elevated', 'minimal'])
+        && (!('fontStyle' in opt) || opt.fontStyle in ['classic', 'modern', 'royal'])
+        && (!('cornerRadius' in opt) || opt.cornerRadius in ['sharp', 'rounded', 'soft'])
+        && (!('priceStyle' in opt) || opt.priceStyle in ['inline', 'badge', 'accent_end'])
+        && (!('coverHeight' in opt) || opt.coverHeight in ['compact', 'standard', 'tall'])
+        && (!('showDescriptions' in opt) || opt.showDescriptions is bool)
+        && (!('showImages' in opt) || opt.showImages is bool)
+        && (!('showFeaturedBadge' in opt) || opt.showFeaturedBadge is bool)
+        && (!('showContactFooter' in opt) || opt.showContactFooter is bool)
+        && (!('logoUrl' in opt) || (opt.logoUrl is string && opt.logoUrl.size() <= 500 && (opt.logoUrl == '' || opt.logoUrl.matches('^https://.*'))))
+        && (!('customCanvasBg' in opt) || isValidHex(opt.customCanvasBg))
+        && (!('customSurfaceBg' in opt) || isValidHex(opt.customSurfaceBg))
+        && (!('customHeaderBg' in opt) || isValidHex(opt.customHeaderBg))
+        && (!('customTextColor' in opt) || isValidHex(opt.customTextColor));
+    }
+
+    function isValidMenu(data) {
+      return data.keys().hasAll(['ownerId', 'slug', 'name', 'businessType', 'themeId', 'currency', 'language', 'status', 'coverPreset', 'views', 'itemCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'slug', 'name', 'subtitle', 'businessType', 'themeId', 'customAccent', 'designOptions', 'currency', 'language', 'status', 'coverPreset', 'address', 'phone', 'views', 'itemCount', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 180))
+        && data.businessType in ['restaurant', 'cafe', 'sweets']
+        && data.themeId in ['classic_luxury', 'dark_elegant', 'modern_clean', 'coffee_vintage', 'patisserie_gold']
+        && (!('customAccent' in data) || isValidHex(data.customAccent))
+        && (!('designOptions' in data) || isValidDesignOptions(data.designOptions))
+        && data.currency in ['IQD', 'USD']
+        && data.language in ['ckb', 'en']
+        && data.status in ['draft', 'published']
+        && data.coverPreset is string && data.coverPreset.size() <= 40 && data.coverPreset.matches('^[a-z0-9_]+$')
+        && (!('address' in data) || (data.address is string && data.address.size() <= 160))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && data.views is int && data.views >= 0 && data.views <= 100000000
+        && data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data, menuId) {
+      return data.keys().hasAll(['ownerId', 'menuId', 'name', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'menuId', 'name', 'description', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.menuId is string && data.menuId == menuId && isValidId(data.menuId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && (!('description' in data) || (data.description is string && data.description.size() <= 160))
+        && data.iconKey is string && data.iconKey.size() <= 32 && data.iconKey.matches('^[a-z0-9_]+$')
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMenuItem(data, menuId) {
+      return data.keys().hasAll(['ownerId', 'menuId', 'categoryId', 'name', 'price', 'imagePreset', 'available', 'featured', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'menuId', 'categoryId', 'name', 'description', 'price', 'imagePreset', 'imageUrl', 'available', 'featured', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.menuId is string && data.menuId == menuId && isValidId(data.menuId)
+        && data.categoryId is string && isValidId(data.categoryId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && (!('description' in data) || (data.description is string && data.description.size() <= 240))
+        && data.price is number && data.price >= 0 && data.price <= 100000000
+        && data.imagePreset is string && data.imagePreset.size() <= 40 && data.imagePreset.matches('^[a-z0-9_]+$')
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500 && (data.imageUrl == '' || data.imageUrl.matches('^https://.*'))))
+        && data.available is bool
+        && data.featured is bool
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isMenuOwner(menuId) {
+      return isVerified()
+        && exists(/databases/$(database)/documents/menus/$(menuId))
+        && get(/databases/$(database)/documents/menus/$(menuId)).data.ownerId == request.auth.uid;
+    }
+
+    function isMenuPublicOrOwner(menuId) {
+      return exists(/databases/$(database)/documents/menus/$(menuId)) && (
+        get(/databases/$(database)/documents/menus/$(menuId)).data.status == 'published'
+        || (isSignedIn() && get(/databases/$(database)/documents/menus/$(menuId)).data.ownerId == request.auth.uid)
+      );
+    }
+
+    function hasValidRedeemedKeyForPlan(keyId, targetPlan) {
+      return isValidLicenseCode(keyId)
+        && existsAfter(/databases/$(database)/documents/activationKeys/$(keyId))
+        && getAfter(/databases/$(database)/documents/activationKeys/$(keyId)).data.status == 'used'
+        && getAfter(/databases/$(database)/documents/activationKeys/$(keyId)).data.redeemedBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/activationKeys/$(keyId)).data.plan == targetPlan;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().plan == 'free'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['businessName', 'language', 'currency', 'updatedAt']))
+          || (incoming().plan == 'free' && incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'activeLicenseKey', 'licenseActivatedAt', 'licenseExpiresAt', 'updatedAt']))
+          || (
+            incoming().plan in ['pro', 'business']
+            && 'activeLicenseKey' in incoming()
+            && hasValidRedeemedKeyForPlan(incoming().activeLicenseKey, incoming().plan)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'activeLicenseKey', 'licenseActivatedAt', 'licenseExpiresAt', 'updatedAt'])
+          )
+          || isAdmin()
+        );
+      allow delete: if false;
+    }
+
+    match /activationKeys/{keyId} {
+      allow get: if isValidLicenseCode(keyId) && isVerified();
+      allow list: if isAdmin();
+      allow create: if isValidLicenseCode(keyId)
+        && isAdmin()
+        && isValidActivationKey(incoming(), keyId)
+        && incoming().status == 'unused'
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidLicenseCode(keyId)
+        && isVerified()
+        && isValidActivationKey(incoming(), keyId)
+        && incoming().code == existing().code
+        && incoming().plan == existing().plan
+        && incoming().durationDays == existing().durationDays
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().status == 'unused'
+            && incoming().status == 'used'
+            && incoming().redeemedBy == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'redeemedBy', 'redeemedEmail', 'redeemedAt', 'expiresAt', 'updatedAt'])
+          )
+          || (
+            isAdmin()
+            && existing().status == 'unused'
+            && incoming().status == 'revoked'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidLicenseCode(keyId) && isAdmin();
+    }
+
+    match /menus/{menuId} {
+      allow get: if isValidId(menuId) && (
+        existing().status == 'published'
+        || (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+      allow list: if resource.data.status == 'published'
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(menuId)
+        && isVerified()
+        && isValidMenu(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(menuId)
+        && isVerified()
+        && existing().ownerId == request.auth.uid
+        && isValidMenu(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'name', 'subtitle', 'businessType', 'themeId', 'customAccent', 'designOptions', 'currency', 'language', 'status', 'coverPreset', 'address', 'phone', 'itemCount', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+        );
+      allow delete: if isValidId(menuId) && isVerified() && existing().ownerId == request.auth.uid;
+
+      match /categories/{categoryId} {
+        allow get: if isValidId(menuId) && isValidId(categoryId) && isMenuPublicOrOwner(menuId);
+        allow list: if isMenuPublicOrOwner(menuId);
+        allow create: if isValidId(menuId)
+          && isValidId(categoryId)
+          && isVerified()
+          && isValidCategory(incoming(), menuId)
+          && isMenuOwner(menuId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(menuId)
+          && isValidId(categoryId)
+          && isVerified()
+          && isValidCategory(incoming(), menuId)
+          && isMenuOwner(menuId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().menuId == existing().menuId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'iconKey', 'sortOrder', 'updatedAt']);
+        allow delete: if isValidId(menuId) && isValidId(categoryId) && isMenuOwner(menuId);
+      }
+
+      match /items/{itemId} {
+        allow get: if isValidId(menuId) && isValidId(itemId) && isMenuPublicOrOwner(menuId);
+        allow list: if isMenuPublicOrOwner(menuId);
+        allow create: if isValidId(menuId)
+          && isValidId(itemId)
+          && isVerified()
+          && isValidMenuItem(incoming(), menuId)
+          && isMenuOwner(menuId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(menuId)
+          && isValidId(itemId)
+          && isVerified()
+          && isValidMenuItem(incoming(), menuId)
+          && isMenuOwner(menuId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().menuId == existing().menuId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'name', 'description', 'price', 'imagePreset', 'imageUrl', 'available', 'featured', 'sortOrder', 'updatedAt']);
+        allow delete: if isValidId(menuId) && isValidId(itemId) && isMenuOwner(menuId);
+      }
+    }
+  }
+}

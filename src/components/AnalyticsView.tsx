@@ -1,0 +1,158 @@
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import type { AppLanguage, DigitalMenu } from '../types';
+import { getDict } from '../utils/i18n';
+import { computeStudioKpis } from '../utils/plans';
+import { DEVICE_BREAKDOWN, PERFORMANCE_SERIES } from '../utils/seedData';
+
+interface AnalyticsViewProps {
+  menus: DigitalMenu[];
+  language: AppLanguage;
+}
+
+export function AnalyticsView({ menus, language }: AnalyticsViewProps) {
+  const dict = getDict(language);
+  const kpis = computeStudioKpis(menus);
+
+  const menuBarData = menus.map((m) => ({
+    name: m.name.slice(0, 16),
+    views: m.views || 0,
+    items: m.items.length,
+  }));
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-[24px] font-bold text-[#24160F]">{dict.nav.analytics}</h1>
+        <p className="mt-0.5 text-[13px] text-[#6C5A4C]">{dict.charts.performanceSubtitle}</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
+        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4">
+          <div className="text-[12px] text-[#7D6A59]">{dict.kpis.totalViews}</div>
+          <div className="mt-1 font-mono-nums text-[24px] font-bold text-[#24160F] tabular-nums">
+            {kpis.totalViews.toLocaleString('en-US')}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4">
+          <div className="text-[12px] text-[#7D6A59]">{dict.kpis.uniqueVisitors}</div>
+          <div className="mt-1 font-mono-nums text-[24px] font-bold text-[#24160F] tabular-nums">
+            {kpis.uniqueVisitors.toLocaleString('en-US')}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4">
+          <div className="text-[12px] text-[#7D6A59]">{dict.kpis.activeMenus}</div>
+          <div className="mt-1 font-mono-nums text-[24px] font-bold text-[#24160F] tabular-nums">
+            {kpis.activeMenus}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4">
+          <div className="text-[12px] text-[#7D6A59]">{dict.kpis.totalProducts}</div>
+          <div className="mt-1 font-mono-nums text-[24px] font-bold text-[#24160F] tabular-nums">
+            {kpis.totalProducts}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
+          <h2 className="mb-3 text-[15.5px] font-semibold text-[#24160F]">
+            {dict.charts.performanceTitle}
+          </h2>
+          <div className="h-[240px] w-full" dir="ltr">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={PERFORMANCE_SERIES} margin={{ top: 10, right: 10, left: -16, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9DFD1" vertical={false} />
+                <XAxis dataKey="dateLabel" tick={{ fontSize: 11, fill: '#7D6A59' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#7D6A59' }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#24160F',
+                    borderColor: '#B0843B',
+                    borderRadius: '10px',
+                    color: '#FAF3E6',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="views" fill="#B0843B" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="visitors" fill="#DFC592" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
+          <h2 className="mb-3 text-[15.5px] font-semibold text-[#24160F]">
+            {dict.charts.devicesTitle}
+          </h2>
+          <div className="flex h-[240px] items-center justify-center gap-6" dir="ltr">
+            <div className="h-[190px] w-[190px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={DEVICE_BREAKDOWN.map((d) => ({ name: d.key, value: d.pct }))}
+                    dataKey="value"
+                    innerRadius={58}
+                    outerRadius={84}
+                    paddingAngle={2}
+                    stroke="none"
+                  >
+                    {DEVICE_BREAKDOWN.map((entry) => (
+                      <Cell key={entry.key} fill={entry.color} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="space-y-3 text-[13px]">
+              {DEVICE_BREAKDOWN.map((d) => (
+                <div key={d.key} className="flex items-center justify-between gap-5">
+                  <span className="flex items-center gap-2 text-[#5B493B]">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: d.color }} />
+                    <span>
+                      {d.key === 'mobile'
+                        ? dict.charts.mobile
+                        : d.key === 'desktop'
+                        ? dict.charts.desktop
+                        : dict.charts.tablet}
+                    </span>
+                  </span>
+                  <span className="font-mono-nums font-semibold tabular-nums">{d.pct}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {menuBarData.length > 0 && (
+        <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
+          <h2 className="mb-3 text-[15.5px] font-semibold text-[#24160F]">
+            {dict.recentMenus}
+          </h2>
+          <div className="h-[220px] w-full" dir="ltr">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={menuBarData} margin={{ top: 8, right: 16, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9DFD1" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#7D6A59' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#7D6A59' }} axisLine={false} tickLine={false} />
+                <Tooltip />
+                <Bar dataKey="views" fill="#8D6328" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
