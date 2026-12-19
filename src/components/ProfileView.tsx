@@ -568,7 +568,7 @@ export function ProfileView({
             <label className="block space-y-1.5 text-[12.5px] font-medium text-[#5A483B]">
               <span className="inline-flex items-center gap-1.5">
                 <Globe className="h-3.5 w-3.5 text-[#A67B35]" />
-                {dict.editor.language}
+                {dict.editor.interfaceLanguage}
               </span>
               <select
                 value={language}

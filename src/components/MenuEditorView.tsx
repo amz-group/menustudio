@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   Eye,
+  Globe,
   Lock,
   Pencil,
   Plus,
@@ -18,17 +19,30 @@ import type {
   DigitalMenu,
   EditorTab,
   ImagePreset,
+  LocalizedLabelTranslation,
   MenuCategory,
   MenuItem,
+  MenuLanguage,
+  MenuTextTranslation,
   MenuThemeId,
   PlanId,
 } from '../types';
 import { getDict } from '../utils/i18n';
 import {
+  getMenuLanguageConfig,
+  MENU_LANGUAGES,
+  normalizeMenuLanguage,
+  resolveEnabledMenuLanguages,
+  sanitizeLocalizedTranslationsForCloud,
+  sanitizeMenuTranslationsForCloud,
+  toggleEnabledMenuLanguage,
+} from '../utils/menuLanguages';
+import {
   canAddCategory,
   canAddItem,
   formatPrice,
   getPlanLimits,
+  isMenuLanguageUnlocked,
   isThemeUnlocked,
   slugifyMenuName,
 } from '../utils/plans';
@@ -77,9 +91,13 @@ export function MenuEditorView({
   const [selectedCatId, setSelectedCatId] = useState<string>(menu.categories[0]?.id ?? '');
   const [savedBanner, setSavedBanner] = useState(false);
 
-  // Category creation state
+  // Category creation / editing state
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [newCatName, setNewCatName] = useState('');
   const [newCatIcon, setNewCatIcon] = useState<CategoryIconKey>('utensils');
+  const [catTranslations, setCatTranslations] = useState<
+    Partial<Record<MenuLanguage, LocalizedLabelTranslation>>
+  >({});
   const [showCatForm, setShowCatForm] = useState(false);
 
   // Item creation/editing state
@@ -87,12 +105,19 @@ export function MenuEditorView({
   const [showItemForm, setShowItemForm] = useState(false);
   const [itemName, setItemName] = useState('');
   const [itemDesc, setItemDesc] = useState('');
+  const [itemTranslations, setItemTranslations] = useState<
+    Partial<Record<MenuLanguage, LocalizedLabelTranslation>>
+  >({});
+  const [itemLangTab, setItemLangTab] = useState<MenuLanguage>(normalizeMenuLanguage(menu.language));
   const [itemPrice, setItemPrice] = useState('');
   const [itemCategoryId, setItemCategoryId] = useState(menu.categories[0]?.id ?? '');
   const [itemPreset, setItemPreset] = useState<ImagePreset>('steak');
   const [itemUrl, setItemUrl] = useState('');
   const [itemFeatured, setItemFeatured] = useState(false);
   const [itemError, setItemError] = useState('');
+
+  const initialPrimaryLang = normalizeMenuLanguage(menu.language);
+  const initialEnabledLangs = resolveEnabledMenuLanguages(initialPrimaryLang, menu.enabledLanguages);
 
   // Menu info local draft
   const [infoDraft, setInfoDraft] = useState({
@@ -101,11 +126,26 @@ export function MenuEditorView({
     slug: menu.slug,
     businessType: menu.businessType as BusinessType,
     currency: menu.currency as CurrencyCode,
-    language: menu.language as AppLanguage,
+    language: initialPrimaryLang,
+    enabledLanguages: initialEnabledLangs,
+    translations: (menu.translations ?? {}) as Partial<Record<MenuLanguage, MenuTextTranslation>>,
     address: menu.address ?? '',
     phone: menu.phone ?? '',
     coverPreset: menu.coverPreset as ImagePreset,
   });
+
+  const [infoTranslationTab, setInfoTranslationTab] = useState<MenuLanguage | ''>(
+    initialEnabledLangs.find((c) => c !== initialPrimaryLang) ?? ''
+  );
+
+  const menuPrimaryLang = normalizeMenuLanguage(menu.language);
+  const menuEnabledLanguages = resolveEnabledMenuLanguages(menuPrimaryLang, menu.enabledLanguages);
+  const extraMenuLanguages = menuEnabledLanguages.filter((c) => c !== menuPrimaryLang);
+  const draftExtraLanguages = infoDraft.enabledLanguages.filter((c) => c !== infoDraft.language);
+  const activeInfoTrLang: MenuLanguage | '' =
+    infoTranslationTab && draftExtraLanguages.includes(infoTranslationTab)
+      ? infoTranslationTab
+      : draftExtraLanguages[0] ?? '';
 
   const flashSaved = () => {
     setSavedBanner(true);
@@ -129,8 +169,35 @@ export function MenuEditorView({
     { id: 'publish', label: dict.editor.publishTab },
   ];
 
+  const handleToggleDraftLanguage = (code: MenuLanguage) => {
+    const alreadyEnabled = infoDraft.enabledLanguages.includes(code);
+    if (!alreadyEnabled && !isMenuLanguageUnlocked(planId, code)) {
+      onUpgradePrompt();
+      return;
+    }
+    const next = toggleEnabledMenuLanguage(infoDraft.language, infoDraft.enabledLanguages, code);
+    setInfoDraft({
+      ...infoDraft,
+      language: next.primary,
+      enabledLanguages: next.enabled,
+    });
+    const nextExtra = next.enabled.filter((c) => c !== next.primary);
+    if (nextExtra.length > 0 && (!infoTranslationTab || !nextExtra.includes(infoTranslationTab))) {
+      setInfoTranslationTab(nextExtra[0]);
+    }
+  };
+
   const handleSaveInfo = () => {
     if (!infoDraft.name.trim()) return;
+    const prevEnabled = resolveEnabledMenuLanguages(menu.language, menu.enabledLanguages);
+    const hasLockedNew = infoDraft.enabledLanguages.some(
+      (code) => !prevEnabled.includes(code) && !isMenuLanguageUnlocked(planId, code)
+    );
+    if (hasLockedNew) {
+      onUpgradePrompt();
+      return;
+    }
+    const safeEnabled = resolveEnabledMenuLanguages(infoDraft.language, infoDraft.enabledLanguages);
     onUpdateMenu({
       ...menu,
       name: infoDraft.name.trim().slice(0, 100),
@@ -139,6 +206,8 @@ export function MenuEditorView({
       businessType: infoDraft.businessType,
       currency: infoDraft.currency,
       language: infoDraft.language,
+      enabledLanguages: safeEnabled,
+      translations: sanitizeMenuTranslationsForCloud(infoDraft.translations),
       address: infoDraft.address.trim().slice(0, 160),
       phone: infoDraft.phone.trim().slice(0, 40),
       coverPreset: infoDraft.coverPreset,
@@ -147,31 +216,72 @@ export function MenuEditorView({
     flashSaved();
   };
 
-  const handleAddCategory = () => {
+  const openNewCategoryForm = () => {
     if (!canAddCategory(planId, menu.categories.length)) {
       onUpgradePrompt();
       return;
     }
+    setEditingCatId(null);
+    setNewCatName('');
+    setNewCatIcon('utensils');
+    setCatTranslations({});
+    setShowCatForm(true);
+  };
+
+  const openEditCategoryForm = (cat: MenuCategory) => {
+    setEditingCatId(cat.id);
+    setNewCatName(cat.name);
+    setNewCatIcon(cat.iconKey);
+    setCatTranslations({ ...(cat.translations ?? {}) });
+    setShowCatForm(true);
+  };
+
+  const handleSaveCategory = () => {
     if (!newCatName.trim()) return;
     const now = new Date().toISOString();
-    const cat: MenuCategory = {
-      id: `cat-${Date.now().toString(36)}`,
-      ownerId: menu.ownerId,
-      menuId: menu.id,
-      name: newCatName.trim().slice(0, 80),
-      iconKey: newCatIcon,
-      sortOrder: menu.categories.length,
-      createdAt: now,
-      updatedAt: now,
-    };
-    onUpdateMenu({
-      ...menu,
-      categories: [...menu.categories, cat],
-      updatedAt: now,
-    });
-    setSelectedCatId(cat.id);
-    setItemCategoryId(cat.id);
+    const cleanTr = sanitizeLocalizedTranslationsForCloud(catTranslations, 80, 160);
+
+    if (editingCatId) {
+      const nextCats = menu.categories.map((c) =>
+        c.id === editingCatId
+          ? {
+              ...c,
+              name: newCatName.trim().slice(0, 80),
+              iconKey: newCatIcon,
+              translations: cleanTr,
+              updatedAt: now,
+            }
+          : c
+      );
+      onUpdateMenu({ ...menu, categories: nextCats, updatedAt: now });
+    } else {
+      if (!canAddCategory(planId, menu.categories.length)) {
+        onUpgradePrompt();
+        return;
+      }
+      const cat: MenuCategory = {
+        id: `cat-${Date.now().toString(36)}`,
+        ownerId: menu.ownerId,
+        menuId: menu.id,
+        name: newCatName.trim().slice(0, 80),
+        translations: cleanTr,
+        iconKey: newCatIcon,
+        sortOrder: menu.categories.length,
+        createdAt: now,
+        updatedAt: now,
+      };
+      onUpdateMenu({
+        ...menu,
+        categories: [...menu.categories, cat],
+        updatedAt: now,
+      });
+      setSelectedCatId(cat.id);
+      setItemCategoryId(cat.id);
+    }
+
+    setEditingCatId(null);
     setNewCatName('');
+    setCatTranslations({});
     setShowCatForm(false);
     flashSaved();
   };
@@ -200,6 +310,8 @@ export function MenuEditorView({
     setEditingItemId(null);
     setItemName('');
     setItemDesc('');
+    setItemTranslations({});
+    setItemLangTab(menuPrimaryLang);
     setItemPrice('');
     setItemCategoryId(activeCategoryId || menu.categories[0]?.id || '');
     setItemPreset(
@@ -219,6 +331,8 @@ export function MenuEditorView({
     setEditingItemId(item.id);
     setItemName(item.name);
     setItemDesc(item.description ?? '');
+    setItemTranslations({ ...(item.translations ?? {}) });
+    setItemLangTab(menuPrimaryLang);
     setItemPrice(String(item.price));
     setItemCategoryId(item.categoryId);
     setItemPreset(item.imagePreset);
@@ -245,6 +359,7 @@ export function MenuEditorView({
     }
     const now = new Date().toISOString();
     const cleanUrl = sanitizeImageSource(itemUrl);
+    const cleanItemTr = sanitizeLocalizedTranslationsForCloud(itemTranslations, 100, 240);
 
     if (editingItemId) {
       const nextItems = menu.items.map((it) =>
@@ -253,6 +368,7 @@ export function MenuEditorView({
               ...it,
               name: itemName.trim().slice(0, 100),
               description: itemDesc.trim().slice(0, 240),
+              translations: cleanItemTr,
               price: priceNum,
               categoryId: targetCat,
               imagePreset: itemPreset,
@@ -271,6 +387,7 @@ export function MenuEditorView({
         categoryId: targetCat,
         name: itemName.trim().slice(0, 100),
         description: itemDesc.trim().slice(0, 240),
+        translations: cleanItemTr,
         price: priceNum,
         imagePreset: itemPreset,
         imageUrl: cleanUrl,
@@ -413,7 +530,7 @@ export function MenuEditorView({
                 />
               </label>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block space-y-1.5 text-[12.5px] font-medium text-[#5A483B]">
                   <span>{dict.table.type}</span>
                   <select
@@ -441,19 +558,190 @@ export function MenuEditorView({
                     <option value="USD">USD ($)</option>
                   </select>
                 </label>
-                <label className="block space-y-1.5 text-[12.5px] font-medium text-[#5A483B]">
-                  <span>{dict.editor.language}</span>
-                  <select
-                    value={infoDraft.language}
-                    onChange={(e) =>
-                      setInfoDraft({ ...infoDraft, language: e.target.value as AppLanguage })
-                    }
-                    className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[13.5px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
-                  >
-                    <option value="ckb">کوردی (سۆرانی)</option>
-                    <option value="en">English</option>
-                  </select>
-                </label>
+              </div>
+
+              {/* Multi-language Plan-gated Menu Language Picker */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#5A483B]">
+                    <Globe className="h-3.5 w-3.5 text-[#A67B35]" />
+                    {dict.editor.language} ({infoDraft.enabledLanguages.length})
+                  </span>
+                  <span className="text-[11.5px] text-[#7D6A59]">
+                    {language === 'ckb'
+                      ? 'چەند زمانێک هەڵبژێرە تا کڕیار لە مێنووەکەدا زمانەکەی بگۆڕێت'
+                      : 'Enable multiple options so guests can pick their language'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {MENU_LANGUAGES.map((langItem) => {
+                    const unlocked = isMenuLanguageUnlocked(planId, langItem.code);
+                    const active = infoDraft.enabledLanguages.includes(langItem.code);
+                    const tierLabel =
+                      langItem.requiredPlan === 'pro'
+                        ? language === 'ckb'
+                          ? 'پڕۆ'
+                          : 'Pro'
+                        : langItem.requiredPlan === 'business'
+                        ? language === 'ckb'
+                          ? 'بزنس'
+                          : 'Business'
+                        : language === 'ckb'
+                        ? 'خۆڕایی'
+                        : 'Free';
+                    return (
+                      <button
+                        key={langItem.code}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => handleToggleDraftLanguage(langItem.code)}
+                        className={`flex flex-col justify-between rounded-xl border px-3 py-2.5 text-start transition-all ${
+                          active
+                            ? 'border-[#B0843B] bg-[#FBF4E6] text-[#24160F] shadow-2xs'
+                            : unlocked
+                            ? 'border-[#E6DCCD] bg-white text-[#24160F] hover:border-[#C9B390]'
+                            : 'border-[#EAE1D3] bg-[#F5EFE6] text-[#7D6A59] hover:border-[#C9B390]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="truncate text-[13px] font-semibold">
+                            {langItem.shortName}
+                          </span>
+                          {active ? (
+                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#B0843B] text-white">
+                              <Check className="h-3 w-3" />
+                            </span>
+                          ) : !unlocked ? (
+                            <Lock className="h-3.5 w-3.5 shrink-0 text-[#9C6B16]" />
+                          ) : null}
+                        </div>
+                        <div className="mt-1 flex items-center justify-between gap-1 text-[10.5px]">
+                          <span className="truncate text-[#8A7562]">
+                            {language === 'ckb' ? langItem.nameKu : langItem.nameEn}
+                          </span>
+                          <span
+                            className={`shrink-0 font-semibold ${
+                              unlocked ? 'text-[#2C6B46]' : 'text-[#9C6B16]'
+                            }`}
+                          >
+                            {tierLabel}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {infoDraft.enabledLanguages.length > 1 && (
+                  <div className="space-y-3 rounded-2xl border border-[#DFC9A4] bg-white p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE6D8] pb-2.5">
+                      <span className="text-[12.5px] font-semibold text-[#24160F]">
+                        {language === 'ckb'
+                          ? 'زمانی سەرەکی کاتی کردنەوەی مێنوو'
+                          : 'Default opening language'}
+                      </span>
+                      <select
+                        value={infoDraft.language}
+                        onChange={(e) =>
+                          setInfoDraft({
+                            ...infoDraft,
+                            language: e.target.value as MenuLanguage,
+                          })
+                        }
+                        className="rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3 py-1.5 text-[12.5px] font-semibold text-[#24160F]"
+                      >
+                        {infoDraft.enabledLanguages.map((code) => {
+                          const cfg = getMenuLanguageConfig(code);
+                          return (
+                            <option key={code} value={code}>
+                              {cfg.nativeName}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+
+                    {activeInfoTrLang && (
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[12px] font-medium text-[#5A483B]">
+                            {language === 'ckb'
+                              ? 'وەرگێڕانی زانیاری مێنوو (ئارەزوومەندانە):'
+                              : 'Menu info translations (optional):'}
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {draftExtraLanguages.map((code) => {
+                              const cfg = getMenuLanguageConfig(code);
+                              const isSelected = activeInfoTrLang === code;
+                              return (
+                                <button
+                                  key={code}
+                                  type="button"
+                                  onClick={() => setInfoTranslationTab(code)}
+                                  className={`rounded-lg px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
+                                    isSelected
+                                      ? 'bg-[#21130C] text-[#F4D898]'
+                                      : 'border border-[#E6DCCD] bg-[#FCF9F4] text-[#5A483B] hover:bg-[#EFE6D8]'
+                                  }`}
+                                >
+                                  {cfg.shortName}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {(() => {
+                          const trCfg = getMenuLanguageConfig(activeInfoTrLang);
+                          const trVal = infoDraft.translations[activeInfoTrLang] ?? {};
+                          const updateTrField = (
+                            field: keyof MenuTextTranslation,
+                            val: string
+                          ) => {
+                            setInfoDraft({
+                              ...infoDraft,
+                              translations: {
+                                ...infoDraft.translations,
+                                [activeInfoTrLang]: {
+                                  ...trVal,
+                                  [field]: val,
+                                },
+                              },
+                            });
+                          };
+                          return (
+                            <div
+                              dir={trCfg.dir}
+                              className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                            >
+                              <input
+                                type="text"
+                                value={trVal.name ?? ''}
+                                onChange={(e) => updateTrField('name', e.target.value)}
+                                placeholder={`${dict.editor.menuName} (${trCfg.shortName})`}
+                                className="w-full rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3 py-2 text-[13px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
+                              />
+                              <input
+                                type="text"
+                                value={trVal.subtitle ?? ''}
+                                onChange={(e) => updateTrField('subtitle', e.target.value)}
+                                placeholder={`${dict.editor.subtitle} (${trCfg.shortName})`}
+                                className="w-full rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3 py-2 text-[13px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
+                              />
+                              <input
+                                type="text"
+                                value={trVal.address ?? ''}
+                                onChange={(e) => updateTrField('address', e.target.value)}
+                                placeholder={`${dict.editor.address} (${trCfg.shortName})`}
+                                className="w-full rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3 py-2 text-[13px] text-[#24160F] focus:border-[#B0843B] focus:outline-none sm:col-span-2"
+                              />
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -551,14 +839,24 @@ export function MenuEditorView({
                               ({count})
                             </span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCategory(cat.id)}
-                            aria-label={`${dict.common.delete} ${cat.name}`}
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#9E8B7A] opacity-80 hover:bg-red-50 hover:text-red-700 hover:opacity-100"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          <div className="flex shrink-0 items-center gap-0.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditCategoryForm(cat)}
+                              aria-label={`${dict.common.edit} ${cat.name}`}
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#7D6A59] opacity-80 hover:bg-[#EFE6D8] hover:text-[#24160F] hover:opacity-100"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCategory(cat.id)}
+                              aria-label={`${dict.common.delete} ${cat.name}`}
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#9E8B7A] opacity-80 hover:bg-red-50 hover:text-red-700 hover:opacity-100"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
                       );
                     })}
@@ -571,10 +869,37 @@ export function MenuEditorView({
                       type="text"
                       value={newCatName}
                       onChange={(e) => setNewCatName(e.target.value)}
-                      placeholder={dict.nav.categories}
+                      placeholder={`${dict.nav.categories} (${getMenuLanguageConfig(menuPrimaryLang).shortName})`}
                       aria-label={dict.nav.categories}
                       className="w-full rounded-lg border border-[#E6DCCD] px-2.5 py-1.5 text-[12.5px] focus:border-[#B0843B] focus:outline-none"
                     />
+                    {extraMenuLanguages.length > 0 && (
+                      <div className="space-y-1.5 border-t border-[#F1E9DC] pt-1.5">
+                        {extraMenuLanguages.map((code) => {
+                          const cfg = getMenuLanguageConfig(code);
+                          return (
+                            <input
+                              key={code}
+                              type="text"
+                              dir={cfg.dir}
+                              value={catTranslations[code]?.name ?? ''}
+                              onChange={(e) =>
+                                setCatTranslations({
+                                  ...catTranslations,
+                                  [code]: {
+                                    ...catTranslations[code],
+                                    name: e.target.value,
+                                  },
+                                })
+                              }
+                              placeholder={`${cfg.shortName}`}
+                              aria-label={`${dict.nav.categories} ${cfg.shortName}`}
+                              className="w-full rounded-lg border border-[#E6DCCD] bg-[#FCF9F4] px-2.5 py-1.5 text-[12px] focus:border-[#B0843B] focus:outline-none"
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
                     <select
                       value={newCatIcon}
                       onChange={(e) => setNewCatIcon(e.target.value as CategoryIconKey)}
@@ -589,14 +914,17 @@ export function MenuEditorView({
                     <div className="flex gap-1.5">
                       <button
                         type="button"
-                        onClick={handleAddCategory}
+                        onClick={handleSaveCategory}
                         className="btn-brass flex-1 rounded-lg py-1.5 text-[12px] font-semibold"
                       >
-                        {dict.common.create}
+                        {editingCatId ? dict.common.save : dict.common.create}
                       </button>
                       <button
                         type="button"
-                        onClick={() => setShowCatForm(false)}
+                        onClick={() => {
+                          setShowCatForm(false);
+                          setEditingCatId(null);
+                        }}
                         className="rounded-lg border border-[#D9CBB6] px-2.5 py-1.5 text-[12px]"
                       >
                         {dict.common.cancel}
@@ -606,13 +934,7 @@ export function MenuEditorView({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (!canAddCategory(planId, menu.categories.length)) {
-                        onUpgradePrompt();
-                        return;
-                      }
-                      setShowCatForm(true);
-                    }}
+                    onClick={openNewCategoryForm}
                     className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C9B390] bg-white py-2 text-[12.5px] font-medium text-[#5C3F17] hover:bg-[#F5ECDE]"
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -642,16 +964,76 @@ export function MenuEditorView({
 
                 {showItemForm && (
                   <div className="mb-4 space-y-3 rounded-2xl border border-[#D9CBB6] bg-white p-4">
+                    {menuEnabledLanguages.length > 1 && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE6D8] pb-2.5">
+                        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#5A483B]">
+                          <Globe className="h-3.5 w-3.5 text-[#A67B35]" />
+                          {language === 'ckb' ? 'زمانی نووسینی بەرهەم:' : 'Editing language:'}
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {menuEnabledLanguages.map((code) => {
+                            const cfg = getMenuLanguageConfig(code);
+                            const isSelected = itemLangTab === code;
+                            return (
+                              <button
+                                key={code}
+                                type="button"
+                                onClick={() => setItemLangTab(code)}
+                                className={`rounded-lg px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
+                                  isSelected
+                                    ? 'bg-[#21130C] text-[#F4D898]'
+                                    : 'border border-[#E6DCCD] bg-[#FCF9F4] text-[#5A483B] hover:bg-[#EFE6D8]'
+                                }`}
+                              >
+                                {cfg.shortName}
+                                {code === menuPrimaryLang && (
+                                  <span className="ms-1 text-[10px] opacity-75">*</span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
-                        <span>{dict.editor.itemName}</span>
-                        <input
-                          type="text"
-                          value={itemName}
-                          onChange={(e) => setItemName(e.target.value)}
-                          className="w-full rounded-xl border border-[#D9CBB6] px-3 py-2 text-[13px] focus:border-[#B0843B] focus:outline-none"
-                        />
-                      </label>
+                      {itemLangTab === menuPrimaryLang ? (
+                        <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
+                          <span>
+                            {dict.editor.itemName} (
+                            {getMenuLanguageConfig(menuPrimaryLang).shortName})
+                          </span>
+                          <input
+                            type="text"
+                            dir={getMenuLanguageConfig(menuPrimaryLang).dir}
+                            value={itemName}
+                            onChange={(e) => setItemName(e.target.value)}
+                            className="w-full rounded-xl border border-[#D9CBB6] px-3 py-2 text-[13px] focus:border-[#B0843B] focus:outline-none"
+                          />
+                        </label>
+                      ) : (
+                        <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
+                          <span>
+                            {dict.editor.itemName} ({getMenuLanguageConfig(itemLangTab).shortName})
+                          </span>
+                          <input
+                            type="text"
+                            dir={getMenuLanguageConfig(itemLangTab).dir}
+                            value={itemTranslations[itemLangTab]?.name ?? ''}
+                            placeholder={itemName}
+                            onChange={(e) =>
+                              setItemTranslations({
+                                ...itemTranslations,
+                                [itemLangTab]: {
+                                  ...itemTranslations[itemLangTab],
+                                  name: e.target.value,
+                                },
+                              })
+                            }
+                            className="w-full rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3 py-2 text-[13px] focus:border-[#B0843B] focus:outline-none"
+                          />
+                        </label>
+                      )}
                       <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
                         <span>
                           {dict.editor.itemPrice} ({menu.currency})
@@ -666,15 +1048,42 @@ export function MenuEditorView({
                         />
                       </label>
                     </div>
-                    <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
-                      <span>{dict.editor.itemDesc}</span>
-                      <input
-                        type="text"
-                        value={itemDesc}
-                        onChange={(e) => setItemDesc(e.target.value)}
-                        className="w-full rounded-xl border border-[#D9CBB6] px-3 py-2 text-[13px] focus:border-[#B0843B] focus:outline-none"
-                      />
-                    </label>
+                    {itemLangTab === menuPrimaryLang ? (
+                      <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
+                        <span>
+                          {dict.editor.itemDesc} ({getMenuLanguageConfig(menuPrimaryLang).shortName})
+                        </span>
+                        <input
+                          type="text"
+                          dir={getMenuLanguageConfig(menuPrimaryLang).dir}
+                          value={itemDesc}
+                          onChange={(e) => setItemDesc(e.target.value)}
+                          className="w-full rounded-xl border border-[#D9CBB6] px-3 py-2 text-[13px] focus:border-[#B0843B] focus:outline-none"
+                        />
+                      </label>
+                    ) : (
+                      <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
+                        <span>
+                          {dict.editor.itemDesc} ({getMenuLanguageConfig(itemLangTab).shortName})
+                        </span>
+                        <input
+                          type="text"
+                          dir={getMenuLanguageConfig(itemLangTab).dir}
+                          value={itemTranslations[itemLangTab]?.description ?? ''}
+                          placeholder={itemDesc}
+                          onChange={(e) =>
+                            setItemTranslations({
+                              ...itemTranslations,
+                              [itemLangTab]: {
+                                ...itemTranslations[itemLangTab],
+                                description: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3 py-2 text-[13px] focus:border-[#B0843B] focus:outline-none"
+                        />
+                      </label>
+                    )}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <label className="block space-y-1 text-[12px] font-medium text-[#5A483B]">
                         <span>{dict.editor.itemCategory}</span>

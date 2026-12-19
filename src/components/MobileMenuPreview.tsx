@@ -6,12 +6,13 @@ import {
   Coffee,
   CupSoda,
   Flame,
+  Globe,
   MapPin,
   Phone,
   Sparkles,
   Utensils,
 } from 'lucide-react';
-import type { CategoryIconKey, DigitalMenu } from '../types';
+import type { CategoryIconKey, DigitalMenu, MenuLanguage } from '../types';
 import { formatPrice } from '../utils/plans';
 import { isValidImageSource } from '../utils/imageUpload';
 import { getThemeConfig } from '../utils/themes';
@@ -20,7 +21,14 @@ import {
   getRadiusPx,
   resolveDesignOptions,
 } from '../utils/designOptions';
-import { getDict } from '../utils/i18n';
+import {
+  getMenuLanguageConfig,
+  normalizeMenuLanguage,
+  resolveCategoryText,
+  resolveEnabledMenuLanguages,
+  resolveItemText,
+  resolveMenuText,
+} from '../utils/menuLanguages';
 import { DishVisual } from './DishVisual';
 
 interface MobileMenuPreviewProps {
@@ -50,12 +58,47 @@ export function MobileMenuPreview({
   const [selectedCatId, setSelectedCatId] = useState<string>('all');
   const [logoFailed, setLogoFailed] = useState(false);
 
+  const primaryLang = normalizeMenuLanguage(menu.language);
+  const enabledLanguages = resolveEnabledMenuLanguages(primaryLang, menu.enabledLanguages);
+
+  const [activeLanguage, setActiveLanguage] = useState<MenuLanguage>(() => {
+    if (fullPage && typeof window !== 'undefined') {
+      try {
+        const saved = window.localStorage.getItem(`krd-guest-lang-${menu.id}`);
+        if (saved && enabledLanguages.includes(saved as MenuLanguage)) {
+          return saved as MenuLanguage;
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+    return primaryLang;
+  });
+
+  // Sync activeLanguage if owner changes primary or removes a language in editor
+  const effectiveLang: MenuLanguage = enabledLanguages.includes(activeLanguage)
+    ? activeLanguage
+    : primaryLang;
+
+  const handleSelectGuestLanguage = (code: MenuLanguage) => {
+    setActiveLanguage(code);
+    if (fullPage && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(`krd-guest-lang-${menu.id}`, code);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  };
+
   const isFull = fullPage || frameless;
   const theme = getThemeConfig(menu.themeId);
   const design = resolveDesignOptions(menu.designOptions);
-  const dict = getDict(menu.language);
-  const isRtl = menu.language === 'ckb';
+  const langConfig = getMenuLanguageConfig(effectiveLang);
+  const isRtl = langConfig.dir === 'rtl';
   const ArrowIcon = isRtl ? ChevronLeft : ChevronRight;
+
+  const menuText = resolveMenuText(menu, effectiveLang);
 
   // Resolved palette combining base theme + custom brand overrides
   const accent = menu.customAccent || theme.accent;
@@ -195,6 +238,51 @@ export function MobileMenuPreview({
         fontFamily: fonts.body,
       }}
     >
+      {/* Customer Multi-Language Option Switcher */}
+      {enabledLanguages.length > 1 && (
+        <div
+          className={`flex shrink-0 items-center justify-between gap-2 border-b border-white/10 ${
+            isFull ? 'px-4 py-2.5' : 'px-3 py-1.5'
+          }`}
+          style={{ backgroundColor: headerBg }}
+        >
+          <span
+            className={`inline-flex shrink-0 items-center gap-1.5 font-medium text-[#E6D7C3] ${
+              isFull ? 'text-[12px]' : 'text-[9.5px]'
+            }`}
+          >
+            <Globe className={isFull ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'} style={{ color: accent }} />
+            <span className="hidden xs:inline sm:inline">{langConfig.labels.chooseLanguage}</span>
+          </span>
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+            {enabledLanguages.map((code) => {
+              const cfg = getMenuLanguageConfig(code);
+              const isSelected = effectiveLang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => handleSelectGuestLanguage(code)}
+                  aria-pressed={isSelected}
+                  className={`shrink-0 whitespace-nowrap font-semibold transition-all ${
+                    isFull
+                      ? 'min-h-[32px] px-3 py-1 text-[12px]'
+                      : 'px-2 py-0.5 text-[9.5px]'
+                  }`}
+                  style={{
+                    borderRadius: radii.chip,
+                    backgroundColor: isSelected ? accent : 'rgba(255,255,255,0.1)',
+                    color: isSelected ? theme.accentText : '#F7ECDC',
+                  }}
+                >
+                  {cfg.shortName}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Header Style Variants */}
       {design.headerStyle === 'compact' ? (
         <div
@@ -209,15 +297,15 @@ export function MobileMenuPreview({
               }`}
               style={{ fontFamily: fonts.heading }}
             >
-              {menu.name}
+              {menuText.name}
             </h1>
-            {menu.subtitle && (
+            {menuText.subtitle && (
               <p
                 className={`text-[#E6D7C3] ${
                   isFull ? 'mt-0.5 line-clamp-2 text-[13px]' : 'truncate text-[10px]'
                 }`}
               >
-                {menu.subtitle}
+                {menuText.subtitle}
               </p>
             )}
           </div>
@@ -240,15 +328,15 @@ export function MobileMenuPreview({
               }`}
               style={{ fontFamily: fonts.heading }}
             >
-              {menu.name}
+              {menuText.name}
             </h1>
-            {menu.subtitle && (
+            {menuText.subtitle && (
               <p
                 className={`text-[#E6D7C3] ${
                   isFull ? 'mt-1 line-clamp-2 text-[13px]' : 'mt-0.5 line-clamp-1 text-[10px]'
                 }`}
               >
-                {menu.subtitle}
+                {menuText.subtitle}
               </p>
             )}
             <div
@@ -264,7 +352,7 @@ export function MobileMenuPreview({
         >
           <DishVisual
             preset={menu.coverPreset}
-            alt={menu.name}
+            alt={menuText.name}
             className="h-full w-full opacity-90"
             iconClassName={isFull ? 'h-16 w-16' : compact ? 'h-9 w-9' : 'h-12 w-12'}
           />
@@ -284,15 +372,15 @@ export function MobileMenuPreview({
               }`}
               style={{ fontFamily: fonts.heading }}
             >
-              {menu.name}
+              {menuText.name}
             </h1>
-            {menu.subtitle && (
+            {menuText.subtitle && (
               <p
                 className={`text-[#E6D7C3] ${
                   isFull ? 'mt-1 max-w-sm text-[13px] line-clamp-2' : 'mt-0.5 text-[10px] line-clamp-1'
                 }`}
               >
-                {menu.subtitle}
+                {menuText.subtitle}
               </p>
             )}
           </div>
@@ -320,11 +408,12 @@ export function MobileMenuPreview({
             color: activeCatId === 'all' ? theme.accentText : theme.chipInactiveText,
           }}
         >
-          {dict.common.all}
+          {langConfig.labels.all}
         </button>
         {visibleCategories.map((cat) => {
           const Icon = CATEGORY_ICON_MAP[cat.iconKey] ?? Utensils;
           const active = activeCatId === cat.id;
+          const catText = resolveCategoryText(cat, effectiveLang, primaryLang);
           return (
             <button
               key={cat.id}
@@ -342,7 +431,7 @@ export function MobileMenuPreview({
               }}
             >
               <Icon className={isFull ? 'h-3.5 w-3.5' : 'h-3 w-3'} />
-              <span>{cat.name}</span>
+              <span>{catText.name}</span>
             </button>
           );
         })}
@@ -360,8 +449,13 @@ export function MobileMenuPreview({
           style={{ color: textPrimary, fontFamily: fonts.heading }}
         >
           {activeCatId === 'all'
-            ? dict.common.ourMenu
-            : visibleCategories.find((c) => c.id === activeCatId)?.name ?? dict.common.ourMenu}
+            ? langConfig.labels.ourMenu
+            : (() => {
+                const found = visibleCategories.find((c) => c.id === activeCatId);
+                return found
+                  ? resolveCategoryText(found, effectiveLang, primaryLang).name
+                  : langConfig.labels.ourMenu;
+              })()}
         </span>
         <span className="h-px flex-1" style={{ backgroundColor: theme.border }} />
       </div>
@@ -383,113 +477,119 @@ export function MobileMenuPreview({
             }`}
             style={{ borderColor: theme.border, color: textSecondary }}
           >
-            {dict.editor.emptyItems}
+            {langConfig.labels.emptyItems}
           </div>
         ) : design.layoutStyle === 'grid' ? (
           <div className={`grid grid-cols-2 ${isFull ? 'gap-3' : 'gap-2'}`}>
-            {filteredItems.map((item) => (
-              <div
-                key={item.id}
-                className={`flex flex-col overflow-hidden transition-opacity ${
-                  isFull ? 'p-3' : 'p-2'
-                } ${item.available ? 'opacity-100' : 'opacity-50'}`}
-                style={getCardContainerStyle()}
-              >
-                {design.showImages && (
-                  <div
-                    className={`w-full overflow-hidden ${isFull ? 'mb-2.5 h-32 sm:h-36' : 'mb-1.5 h-16'}`}
-                    style={{ borderRadius: radii.media }}
-                  >
-                    <DishVisual
-                      preset={item.imagePreset}
-                      imageUrl={item.imageUrl}
-                      alt={item.name}
-                      className="h-full w-full"
-                      iconClassName={isFull ? 'h-8 w-8' : 'h-5 w-5'}
-                      showSheen={false}
-                    />
-                  </div>
-                )}
-                <div className="flex items-start justify-between gap-1.5">
-                  <span
-                    className={`font-semibold leading-snug ${
-                      isFull ? 'line-clamp-2 text-[14px]' : 'line-clamp-1 text-[10.5px]'
-                    }`}
-                    style={{ color: textPrimary, fontFamily: fonts.heading }}
-                  >
-                    {item.name}
-                  </span>
-                  {item.featured && design.showFeaturedBadge && (
-                    <Sparkles
-                      className={`mt-0.5 shrink-0 ${isFull ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'}`}
-                      style={{ color: accent }}
-                      aria-label="Featured"
-                    />
+            {filteredItems.map((item) => {
+              const itemText = resolveItemText(item, effectiveLang, primaryLang);
+              return (
+                <div
+                  key={item.id}
+                  className={`flex flex-col overflow-hidden transition-opacity ${
+                    isFull ? 'p-3' : 'p-2'
+                  } ${item.available ? 'opacity-100' : 'opacity-50'}`}
+                  style={getCardContainerStyle()}
+                >
+                  {design.showImages && (
+                    <div
+                      className={`w-full overflow-hidden ${isFull ? 'mb-2.5 h-32 sm:h-36' : 'mb-1.5 h-16'}`}
+                      style={{ borderRadius: radii.media }}
+                    >
+                      <DishVisual
+                        preset={item.imagePreset}
+                        imageUrl={item.imageUrl}
+                        alt={itemText.name}
+                        className="h-full w-full"
+                        iconClassName={isFull ? 'h-8 w-8' : 'h-5 w-5'}
+                        showSheen={false}
+                      />
+                    </div>
                   )}
+                  <div className="flex items-start justify-between gap-1.5">
+                    <span
+                      className={`font-semibold leading-snug ${
+                        isFull ? 'line-clamp-2 text-[14px]' : 'line-clamp-1 text-[10.5px]'
+                      }`}
+                      style={{ color: textPrimary, fontFamily: fonts.heading }}
+                    >
+                      {itemText.name}
+                    </span>
+                    {item.featured && design.showFeaturedBadge && (
+                      <Sparkles
+                        className={`mt-0.5 shrink-0 ${isFull ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'}`}
+                        style={{ color: accent }}
+                        aria-label="Featured"
+                      />
+                    )}
+                  </div>
+                  {itemText.description && design.showDescriptions && (
+                    <p
+                      className={`${
+                        isFull
+                          ? 'mt-1 line-clamp-2 text-[12px] leading-relaxed'
+                          : 'mt-0.5 line-clamp-1 text-[9px]'
+                      }`}
+                      style={{ color: textSecondary }}
+                    >
+                      {itemText.description}
+                    </p>
+                  )}
+                  <div className={isFull ? 'mt-auto pt-2.5' : 'mt-1.5'}>
+                    {renderPrice(item.price)}
+                  </div>
                 </div>
-                {item.description && design.showDescriptions && (
-                  <p
-                    className={`${
-                      isFull
-                        ? 'mt-1 line-clamp-2 text-[12px] leading-relaxed'
-                        : 'mt-0.5 line-clamp-1 text-[9px]'
-                    }`}
-                    style={{ color: textSecondary }}
-                  >
-                    {item.description}
-                  </p>
-                )}
-                <div className={isFull ? 'mt-auto pt-2.5' : 'mt-1.5'}>
-                  {renderPrice(item.price)}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : design.layoutStyle === 'editorial' ? (
           <div className="divide-y" style={{ borderColor: theme.border }}>
-            {filteredItems.map((item) => (
-              <div
-                key={item.id}
-                className={`transition-opacity ${isFull ? 'py-3.5' : 'py-2.5'} ${
-                  item.available ? 'opacity-100' : 'opacity-50'
-                }`}
-                style={{ borderColor: theme.border }}
-              >
-                <div className="flex items-baseline gap-2">
-                  <span
-                    className={`font-bold ${isFull ? 'text-[15px]' : 'shrink-0 text-[11px]'}`}
-                    style={{ color: textPrimary, fontFamily: fonts.heading }}
-                  >
-                    {item.name}
-                  </span>
-                  {item.featured && design.showFeaturedBadge && (
-                    <Sparkles
-                      className={`shrink-0 self-center ${isFull ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'}`}
-                      style={{ color: accent }}
-                      aria-label="Featured"
+            {filteredItems.map((item) => {
+              const itemText = resolveItemText(item, effectiveLang, primaryLang);
+              return (
+                <div
+                  key={item.id}
+                  className={`transition-opacity ${isFull ? 'py-3.5' : 'py-2.5'} ${
+                    item.available ? 'opacity-100' : 'opacity-50'
+                  }`}
+                  style={{ borderColor: theme.border }}
+                >
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className={`font-bold ${isFull ? 'text-[15px]' : 'shrink-0 text-[11px]'}`}
+                      style={{ color: textPrimary, fontFamily: fonts.heading }}
+                    >
+                      {itemText.name}
+                    </span>
+                    {item.featured && design.showFeaturedBadge && (
+                      <Sparkles
+                        className={`shrink-0 self-center ${isFull ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'}`}
+                        style={{ color: accent }}
+                        aria-label="Featured"
+                      />
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className="mx-1 flex-1 border-b border-dotted opacity-55"
+                      style={{ borderColor: textSecondary }}
                     />
+                    <span className="shrink-0">{renderPrice(item.price)}</span>
+                  </div>
+                  {itemText.description && design.showDescriptions && (
+                    <p
+                      className={
+                        isFull
+                          ? 'mt-1 text-[12.5px] leading-relaxed'
+                          : 'mt-0.5 text-[9.5px] leading-snug'
+                      }
+                      style={{ color: textSecondary }}
+                    >
+                      {itemText.description}
+                    </p>
                   )}
-                  <span
-                    aria-hidden="true"
-                    className="mx-1 flex-1 border-b border-dotted opacity-55"
-                    style={{ borderColor: textSecondary }}
-                  />
-                  <span className="shrink-0">{renderPrice(item.price)}</span>
                 </div>
-                {item.description && design.showDescriptions && (
-                  <p
-                    className={
-                      isFull
-                        ? 'mt-1 text-[12.5px] leading-relaxed'
-                        : 'mt-0.5 text-[9.5px] leading-snug'
-                    }
-                    style={{ color: textSecondary }}
-                  >
-                    {item.description}
-                  </p>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div
@@ -501,92 +601,95 @@ export function MobileMenuPreview({
                 : 'space-y-2'
             }
           >
-            {filteredItems.map((item) => (
-              <div
-                key={item.id}
-                className={`flex items-center transition-opacity ${
-                  isFull ? 'gap-3.5 p-3.5' : 'gap-2.5 p-2'
-                } ${item.available ? 'opacity-100' : 'opacity-50'}`}
-                style={getCardContainerStyle()}
-              >
-                {design.showImages && (
-                  <div
-                    className={`shrink-0 overflow-hidden ${
-                      isFull
-                        ? 'h-20 w-20 sm:h-22 sm:w-22'
-                        : compact
-                        ? 'h-10 w-10'
-                        : 'h-12 w-12'
-                    }`}
-                    style={{ borderRadius: radii.media }}
-                  >
-                    <DishVisual
-                      preset={item.imagePreset}
-                      imageUrl={item.imageUrl}
-                      alt={item.name}
-                      className="h-full w-full"
-                      iconClassName={isFull ? 'h-7 w-7' : compact ? 'h-4 w-4' : 'h-5 w-5'}
-                      showSheen={false}
-                    />
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`font-semibold leading-snug ${
-                        isFull ? 'text-[15px] line-clamp-2' : 'truncate text-[11px]'
+            {filteredItems.map((item) => {
+              const itemText = resolveItemText(item, effectiveLang, primaryLang);
+              return (
+                <div
+                  key={item.id}
+                  className={`flex items-center transition-opacity ${
+                    isFull ? 'gap-3.5 p-3.5' : 'gap-2.5 p-2'
+                  } ${item.available ? 'opacity-100' : 'opacity-50'}`}
+                  style={getCardContainerStyle()}
+                >
+                  {design.showImages && (
+                    <div
+                      className={`shrink-0 overflow-hidden ${
+                        isFull
+                          ? 'h-20 w-20 sm:h-22 sm:w-22'
+                          : compact
+                          ? 'h-10 w-10'
+                          : 'h-12 w-12'
                       }`}
-                      style={{ color: textPrimary, fontFamily: fonts.heading }}
+                      style={{ borderRadius: radii.media }}
                     >
-                      {item.name}
-                    </span>
-                    {item.featured && design.showFeaturedBadge && (
-                      <Sparkles
-                        className={`shrink-0 ${isFull ? 'h-3.5 w-3.5' : 'h-3 w-3'}`}
-                        style={{ color: accent }}
-                        aria-label="Featured"
+                      <DishVisual
+                        preset={item.imagePreset}
+                        imageUrl={item.imageUrl}
+                        alt={itemText.name}
+                        className="h-full w-full"
+                        iconClassName={isFull ? 'h-7 w-7' : compact ? 'h-4 w-4' : 'h-5 w-5'}
+                        showSheen={false}
                       />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`font-semibold leading-snug ${
+                          isFull ? 'text-[15px] line-clamp-2' : 'truncate text-[11px]'
+                        }`}
+                        style={{ color: textPrimary, fontFamily: fonts.heading }}
+                      >
+                        {itemText.name}
+                      </span>
+                      {item.featured && design.showFeaturedBadge && (
+                        <Sparkles
+                          className={`shrink-0 ${isFull ? 'h-3.5 w-3.5' : 'h-3 w-3'}`}
+                          style={{ color: accent }}
+                          aria-label="Featured"
+                        />
+                      )}
+                    </div>
+                    {itemText.description && design.showDescriptions && (
+                      <p
+                        className={
+                          isFull
+                            ? 'mt-1 line-clamp-2 text-[12.5px] leading-relaxed'
+                            : 'mt-0.5 line-clamp-1 text-[9.5px]'
+                        }
+                        style={{ color: textSecondary }}
+                      >
+                        {itemText.description}
+                      </p>
+                    )}
+                    {design.priceStyle !== 'accent_end' && (
+                      <div className={isFull ? 'mt-2' : 'mt-0.5'}>{renderPrice(item.price)}</div>
                     )}
                   </div>
-                  {item.description && design.showDescriptions && (
-                    <p
-                      className={
-                        isFull
-                          ? 'mt-1 line-clamp-2 text-[12.5px] leading-relaxed'
-                          : 'mt-0.5 line-clamp-1 text-[9.5px]'
-                      }
-                      style={{ color: textSecondary }}
-                    >
-                      {item.description}
-                    </p>
-                  )}
-                  {design.priceStyle !== 'accent_end' && (
-                    <div className={isFull ? 'mt-2' : 'mt-0.5'}>{renderPrice(item.price)}</div>
+                  {design.priceStyle === 'accent_end' ? (
+                    <div className="shrink-0">{renderPrice(item.price)}</div>
+                  ) : (
+                    !compact &&
+                    !isFull && (
+                      <div
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                        style={{
+                          backgroundColor: theme.chipInactiveBg,
+                          color: textSecondary,
+                        }}
+                      >
+                        <ArrowIcon className="h-3 w-3" />
+                      </div>
+                    )
                   )}
                 </div>
-                {design.priceStyle === 'accent_end' ? (
-                  <div className="shrink-0">{renderPrice(item.price)}</div>
-                ) : (
-                  !compact &&
-                  !isFull && (
-                    <div
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: theme.chipInactiveBg,
-                        color: textSecondary,
-                      }}
-                    >
-                      <ArrowIcon className="h-3 w-3" />
-                    </div>
-                  )
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
         {/* Address & phone footer */}
-        {design.showContactFooter && (menu.address || menu.phone) && (
+        {design.showContactFooter && (menuText.address || menu.phone) && (
           <div
             className={`border ${
               isFull ? 'mt-6 space-y-2 p-4 text-[13px]' : 'mt-3 space-y-1 p-2.5 text-[10px]'
@@ -598,13 +701,13 @@ export function MobileMenuPreview({
               borderRadius: radii.card,
             }}
           >
-            {menu.address && (
+            {menuText.address && (
               <div className="flex items-start gap-2">
                 <MapPin
                   className={`mt-0.5 shrink-0 ${isFull ? 'h-4 w-4' : 'h-3 w-3'}`}
                   style={{ color: accent }}
                 />
-                <span className="leading-relaxed">{menu.address}</span>
+                <span className="leading-relaxed">{menuText.address}</span>
               </div>
             )}
             {menu.phone && (
@@ -628,7 +731,7 @@ export function MobileMenuPreview({
             className={`text-center opacity-75 ${isFull ? 'pt-5 pb-2 text-[11.5px]' : 'pt-2 text-[9px]'}`}
             style={{ color: textSecondary }}
           >
-            {dict.common.poweredBy}
+            {langConfig.labels.poweredBy}
           </div>
         )}
       </div>

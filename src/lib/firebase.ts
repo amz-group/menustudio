@@ -55,6 +55,12 @@ import {
 import { resolveDesignOptions, sanitizeDesignOptionsForCloud } from '../utils/designOptions';
 import { sanitizeImageSource } from '../utils/imageUpload';
 import { computeExpiryIso, isValidLicenseKeyFormat, normalizeLicenseKey } from '../utils/licenses';
+import {
+  normalizeMenuLanguage,
+  resolveEnabledMenuLanguages,
+  sanitizeLocalizedTranslationsForCloud,
+  sanitizeMenuTranslationsForCloud,
+} from '../utils/menuLanguages';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -599,6 +605,7 @@ export async function fetchOwnerMenusCloud(uid: string): Promise<DigitalMenu[]> 
             menuId: cd.menuId,
             name: cd.name,
             description: cd.description ?? '',
+            translations: sanitizeLocalizedTranslationsForCloud(cd.translations, 80, 160),
             iconKey: cd.iconKey,
             sortOrder: cd.sortOrder ?? 0,
             createdAt: toIsoString(cd.createdAt),
@@ -617,6 +624,7 @@ export async function fetchOwnerMenusCloud(uid: string): Promise<DigitalMenu[]> 
             categoryId: id.categoryId,
             name: id.name,
             description: id.description ?? '',
+            translations: sanitizeLocalizedTranslationsForCloud(id.translations, 100, 240),
             price: Number(id.price) || 0,
             imagePreset: id.imagePreset,
             imageUrl: id.imageUrl ?? '',
@@ -629,6 +637,7 @@ export async function fetchOwnerMenusCloud(uid: string): Promise<DigitalMenu[]> 
         })
         .sort((a, b) => a.sortOrder - b.sortOrder);
 
+      const primaryLang = normalizeMenuLanguage(data.language);
       menus.push({
         id: d.id,
         ownerId: data.ownerId,
@@ -640,7 +649,9 @@ export async function fetchOwnerMenusCloud(uid: string): Promise<DigitalMenu[]> 
         customAccent: data.customAccent,
         designOptions: hydrateDesignOptions(data.designOptions),
         currency: data.currency,
-        language: data.language,
+        language: primaryLang,
+        enabledLanguages: resolveEnabledMenuLanguages(primaryLang, data.enabledLanguages),
+        translations: sanitizeMenuTranslationsForCloud(data.translations),
         status: data.status,
         coverPreset: data.coverPreset,
         address: data.address ?? '',
@@ -685,6 +696,7 @@ export async function fetchPublishedMenuBySlug(slug: string): Promise<DigitalMen
           menuId: cd.menuId,
           name: cd.name,
           description: cd.description ?? '',
+          translations: sanitizeLocalizedTranslationsForCloud(cd.translations, 80, 160),
           iconKey: cd.iconKey,
           sortOrder: cd.sortOrder ?? 0,
           createdAt: toIsoString(cd.createdAt),
@@ -703,6 +715,7 @@ export async function fetchPublishedMenuBySlug(slug: string): Promise<DigitalMen
           categoryId: id.categoryId,
           name: id.name,
           description: id.description ?? '',
+          translations: sanitizeLocalizedTranslationsForCloud(id.translations, 100, 240),
           price: Number(id.price) || 0,
           imagePreset: id.imagePreset,
           imageUrl: id.imageUrl ?? '',
@@ -715,6 +728,7 @@ export async function fetchPublishedMenuBySlug(slug: string): Promise<DigitalMen
       })
       .sort((a, b) => a.sortOrder - b.sortOrder);
 
+    const primaryLang = normalizeMenuLanguage(data.language);
     return {
       id: d.id,
       ownerId: data.ownerId,
@@ -726,7 +740,9 @@ export async function fetchPublishedMenuBySlug(slug: string): Promise<DigitalMen
       customAccent: data.customAccent,
       designOptions: hydrateDesignOptions(data.designOptions),
       currency: data.currency,
-      language: data.language,
+      language: primaryLang,
+      enabledLanguages: resolveEnabledMenuLanguages(primaryLang, data.enabledLanguages),
+      translations: sanitizeMenuTranslationsForCloud(data.translations),
       status: data.status,
       coverPreset: data.coverPreset,
       address: data.address ?? '',
@@ -747,6 +763,8 @@ export async function createFullMenuCloud(menu: DigitalMenu): Promise<void> {
   const path = `menus/${menu.id}`;
   try {
     const batch = writeBatch(db);
+    const primaryLang = normalizeMenuLanguage(menu.language);
+    const enabledLangs = resolveEnabledMenuLanguages(primaryLang, menu.enabledLanguages);
     const payload: Record<string, unknown> = {
       ownerId: menu.ownerId,
       slug: menu.slug.slice(0, 80),
@@ -756,7 +774,9 @@ export async function createFullMenuCloud(menu: DigitalMenu): Promise<void> {
       themeId: menu.themeId,
       designOptions: sanitizeDesignOptionsForCloud(menu.designOptions),
       currency: menu.currency,
-      language: menu.language,
+      language: primaryLang,
+      enabledLanguages: enabledLangs,
+      translations: sanitizeMenuTranslationsForCloud(menu.translations),
       status: menu.status,
       coverPreset: menu.coverPreset,
       address: (menu.address ?? '').slice(0, 160),
@@ -776,6 +796,7 @@ export async function createFullMenuCloud(menu: DigitalMenu): Promise<void> {
         menuId: menu.id,
         name: cat.name.slice(0, 80),
         description: (cat.description ?? '').slice(0, 160),
+        translations: sanitizeLocalizedTranslationsForCloud(cat.translations, 80, 160),
         iconKey: cat.iconKey,
         sortOrder: Math.max(0, Math.round(cat.sortOrder)),
         createdAt: serverTimestamp(),
@@ -789,6 +810,7 @@ export async function createFullMenuCloud(menu: DigitalMenu): Promise<void> {
         categoryId: item.categoryId,
         name: item.name.slice(0, 100),
         description: (item.description ?? '').slice(0, 240),
+        translations: sanitizeLocalizedTranslationsForCloud(item.translations, 100, 240),
         price: Math.max(0, Number(item.price) || 0),
         imagePreset: item.imagePreset,
         imageUrl: sanitizeImageSource(item.imageUrl),
@@ -808,6 +830,8 @@ export async function createFullMenuCloud(menu: DigitalMenu): Promise<void> {
 export async function updateMenuMetaCloud(menu: DigitalMenu): Promise<void> {
   const path = `menus/${menu.id}`;
   try {
+    const primaryLang = normalizeMenuLanguage(menu.language);
+    const enabledLangs = resolveEnabledMenuLanguages(primaryLang, menu.enabledLanguages);
     const payload: Record<string, unknown> = {
       slug: menu.slug.slice(0, 80),
       name: menu.name.slice(0, 100),
@@ -816,7 +840,9 @@ export async function updateMenuMetaCloud(menu: DigitalMenu): Promise<void> {
       themeId: menu.themeId,
       designOptions: sanitizeDesignOptionsForCloud(menu.designOptions),
       currency: menu.currency,
-      language: menu.language,
+      language: primaryLang,
+      enabledLanguages: enabledLangs,
+      translations: sanitizeMenuTranslationsForCloud(menu.translations),
       status: menu.status,
       coverPreset: menu.coverPreset,
       address: (menu.address ?? '').slice(0, 160),
@@ -855,12 +881,14 @@ export async function deleteMenuCloud(menu: DigitalMenu): Promise<void> {
 export async function upsertCategoryCloud(cat: MenuCategory, isNew: boolean): Promise<void> {
   const path = `menus/${cat.menuId}/categories/${cat.id}`;
   try {
+    const cleanTranslations = sanitizeLocalizedTranslationsForCloud(cat.translations, 80, 160);
     if (isNew) {
       await setDoc(doc(db, `menus/${cat.menuId}/categories`, cat.id), {
         ownerId: cat.ownerId,
         menuId: cat.menuId,
         name: cat.name.slice(0, 80),
         description: (cat.description ?? '').slice(0, 160),
+        translations: cleanTranslations,
         iconKey: cat.iconKey,
         sortOrder: Math.max(0, Math.round(cat.sortOrder)),
         createdAt: serverTimestamp(),
@@ -870,6 +898,7 @@ export async function upsertCategoryCloud(cat: MenuCategory, isNew: boolean): Pr
       await updateDoc(doc(db, `menus/${cat.menuId}/categories`, cat.id), {
         name: cat.name.slice(0, 80),
         description: (cat.description ?? '').slice(0, 160),
+        translations: cleanTranslations,
         iconKey: cat.iconKey,
         sortOrder: Math.max(0, Math.round(cat.sortOrder)),
         updatedAt: serverTimestamp(),
@@ -893,6 +922,7 @@ export async function upsertItemCloud(item: MenuItem, isNew: boolean, newItemCou
   const path = `menus/${item.menuId}/items/${item.id}`;
   try {
     const safeUrl = sanitizeImageSource(item.imageUrl);
+    const cleanTranslations = sanitizeLocalizedTranslationsForCloud(item.translations, 100, 240);
     if (isNew) {
       const batch = writeBatch(db);
       batch.set(doc(db, `menus/${item.menuId}/items`, item.id), {
@@ -901,6 +931,7 @@ export async function upsertItemCloud(item: MenuItem, isNew: boolean, newItemCou
         categoryId: item.categoryId,
         name: item.name.slice(0, 100),
         description: (item.description ?? '').slice(0, 240),
+        translations: cleanTranslations,
         price: Math.max(0, Number(item.price) || 0),
         imagePreset: item.imagePreset,
         imageUrl: safeUrl,
@@ -922,6 +953,7 @@ export async function upsertItemCloud(item: MenuItem, isNew: boolean, newItemCou
         categoryId: item.categoryId,
         name: item.name.slice(0, 100),
         description: (item.description ?? '').slice(0, 240),
+        translations: cleanTranslations,
         price: Math.max(0, Number(item.price) || 0),
         imagePreset: item.imagePreset,
         imageUrl: safeUrl,

@@ -1,4 +1,5 @@
-import type { CurrencyCode, DigitalMenu, MenuThemeId, PlanId } from '../types';
+import type { CurrencyCode, DigitalMenu, MenuLanguage, MenuThemeId, PlanId } from '../types';
+import { ALL_MENU_LANGUAGE_CODES } from './menuLanguages';
 
 export interface PlanDefinition {
   id: PlanId;
@@ -8,6 +9,7 @@ export interface PlanDefinition {
   maxCategoriesPerMenu: number;
   maxItemsPerMenu: number;
   allowedThemes: MenuThemeId[];
+  allowedMenuLanguages: MenuLanguage[];
   customBranding: boolean;
   qrDownloadSvg: boolean;
   aiArchitectAccess: boolean;
@@ -23,6 +25,7 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
     maxCategoriesPerMenu: 3,
     maxItemsPerMenu: 12,
     allowedThemes: ['classic_luxury', 'modern_clean'],
+    allowedMenuLanguages: ['ckb'],
     customBranding: false,
     qrDownloadSvg: false,
     aiArchitectAccess: true,
@@ -36,6 +39,7 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
     maxCategoriesPerMenu: 12,
     maxItemsPerMenu: 80,
     allowedThemes: ['classic_luxury', 'modern_clean', 'dark_elegant', 'coffee_vintage'],
+    allowedMenuLanguages: ['ckb', 'ar', 'en'],
     customBranding: true,
     qrDownloadSvg: true,
     aiArchitectAccess: true,
@@ -55,6 +59,7 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
       'coffee_vintage',
       'patisserie_gold',
     ],
+    allowedMenuLanguages: [...ALL_MENU_LANGUAGE_CODES],
     customBranding: true,
     qrDownloadSvg: true,
     aiArchitectAccess: true,
@@ -80,6 +85,10 @@ export function canAddItem(planId: PlanId, currentItemCount: number): boolean {
 
 export function isThemeUnlocked(planId: PlanId, themeId: MenuThemeId): boolean {
   return getPlanLimits(planId).allowedThemes.includes(themeId);
+}
+
+export function isMenuLanguageUnlocked(planId: PlanId, lang: MenuLanguage): boolean {
+  return getPlanLimits(planId).allowedMenuLanguages.includes(lang);
 }
 
 export function getUsagePercent(used: number, limit: number): number {

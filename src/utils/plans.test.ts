@@ -8,10 +8,24 @@ import {
   filterMenus,
   formatPrice,
   getUsagePercent,
+  isMenuLanguageUnlocked,
   isThemeUnlocked,
   sanitizeHttpsUrl,
   slugifyMenuName,
 } from './plans';
+import {
+  ALL_MENU_LANGUAGE_CODES,
+  getMenuLanguageConfig,
+  isMenuLanguageRtl,
+  normalizeMenuLanguage,
+  resolveCategoryText,
+  resolveEnabledMenuLanguages,
+  resolveItemText,
+  resolveMenuText,
+  sanitizeLocalizedTranslationsForCloud,
+  sanitizeMenuTranslationsForCloud,
+  toggleEnabledMenuLanguage,
+} from './menuLanguages';
 import { SEED_MENUS } from './seedData';
 
 test('Free plan enforces menu, category, item, and theme limits', () => {
@@ -26,6 +40,102 @@ test('Free plan enforces menu, category, item, and theme limits', () => {
   assert.equal(isThemeUnlocked('free', 'dark_elegant'), false);
   assert.equal(isThemeUnlocked('pro', 'dark_elegant'), true);
   assert.equal(isThemeUnlocked('business', 'patisserie_gold'), true);
+});
+
+test('Menu languages are gated properly across Free, Pro, and Business plans', () => {
+  // Free: Sorani Kurdish only
+  assert.equal(isMenuLanguageUnlocked('free', 'ckb'), true);
+  assert.equal(isMenuLanguageUnlocked('free', 'ar'), false);
+  assert.equal(isMenuLanguageUnlocked('free', 'en'), false);
+  assert.equal(isMenuLanguageUnlocked('free', 'tr'), false);
+
+  // Pro: unlocks Arabic and English alongside Sorani Kurdish
+  assert.equal(isMenuLanguageUnlocked('pro', 'ckb'), true);
+  assert.equal(isMenuLanguageUnlocked('pro', 'ar'), true);
+  assert.equal(isMenuLanguageUnlocked('pro', 'en'), true);
+  assert.equal(isMenuLanguageUnlocked('pro', 'tr'), false);
+  assert.equal(isMenuLanguageUnlocked('pro', 'fa'), false);
+  assert.equal(isMenuLanguageUnlocked('pro', 'kmr'), false);
+  assert.equal(isMenuLanguageUnlocked('pro', 'fr'), false);
+  assert.equal(isMenuLanguageUnlocked('pro', 'de'), false);
+
+  // Business: unlocks all additional languages
+  for (const lang of ALL_MENU_LANGUAGE_CODES) {
+    assert.equal(isMenuLanguageUnlocked('business', lang), true);
+  }
+
+  // Directionality and safe fallback
+  assert.equal(isMenuLanguageRtl('ckb'), true);
+  assert.equal(isMenuLanguageRtl('ar'), true);
+  assert.equal(isMenuLanguageRtl('fa'), true);
+  assert.equal(isMenuLanguageRtl('en'), false);
+  assert.equal(isMenuLanguageRtl('tr'), false);
+  assert.equal(isMenuLanguageRtl('kmr'), false);
+  assert.equal(normalizeMenuLanguage('invalid'), 'ckb');
+  assert.equal(getMenuLanguageConfig('ar').labels.all, 'الكل');
+});
+
+test('Multi-language menu options toggle safely and resolve translations with fallbacks', () => {
+  assert.deepEqual(resolveEnabledMenuLanguages('ckb', undefined), ['ckb']);
+  assert.deepEqual(resolveEnabledMenuLanguages('ckb', ['ckb', 'ar', 'en', 'invalid', 'ar']), [
+    'ckb',
+    'ar',
+    'en',
+  ]);
+
+  const toggledOn = toggleEnabledMenuLanguage('ckb', ['ckb'], 'ar');
+  assert.deepEqual(toggledOn, { primary: 'ckb', enabled: ['ckb', 'ar'] });
+
+  const toggledPrimaryOff = toggleEnabledMenuLanguage('ckb', ['ckb', 'ar'], 'ckb');
+  assert.deepEqual(toggledPrimaryOff, { primary: 'ar', enabled: ['ar'] });
+
+  // Cannot disable the last remaining language
+  const cannotDisableLast = toggleEnabledMenuLanguage('ar', ['ar'], 'ar');
+  assert.deepEqual(cannotDisableLast, { primary: 'ar', enabled: ['ar'] });
+
+  const resolvedMenuAr = resolveMenuText(
+    {
+      language: 'ckb',
+      name: 'چێشتخانەی قەڵا',
+      subtitle: 'خواردنی ڕەسەن',
+      address: 'هەولێر',
+      translations: {
+        ar: { name: 'مطعم القلعة', subtitle: 'أطباق أصيلة' },
+      },
+    },
+    'ar'
+  );
+  assert.equal(resolvedMenuAr.name, 'مطعم القلعة');
+  assert.equal(resolvedMenuAr.subtitle, 'أطباق أصيلة');
+  assert.equal(resolvedMenuAr.address, 'هەولێر');
+
+  const resolvedCatEn = resolveCategoryText(
+    { name: 'کەباب', translations: { en: { name: 'Grills & Kebabs' } } },
+    'en',
+    'ckb'
+  );
+  assert.equal(resolvedCatEn.name, 'Grills & Kebabs');
+
+  const resolvedItemFallback = resolveItemText(
+    { name: 'ستەیکی شاهانە', description: 'گۆشتی تازە', translations: {} },
+    'en',
+    'ckb'
+  );
+  assert.equal(resolvedItemFallback.name, 'ستەیکی شاهانە');
+  assert.equal(resolvedItemFallback.description, 'گۆشتی تازە');
+
+  const sanitizedMenuTr = sanitizeMenuTranslationsForCloud({
+    en: { name: '  Citadel Grill  ' },
+    invalid_code: { name: 'Should drop' },
+  });
+  assert.deepEqual(sanitizedMenuTr, { en: { name: 'Citadel Grill' } });
+
+  const sanitizedItemTr = sanitizeLocalizedTranslationsForCloud(
+    { ar: { name: 'ستيك ملكي', description: 'لحم طازج' }, fr: { name: '  ' } },
+    100,
+    240
+  );
+  assert.deepEqual(sanitizedItemTr, { ar: { name: 'ستيك ملكي', description: 'لحم طازج' } });
 });
 
 test('Price formatting supports IQD and USD', () => {

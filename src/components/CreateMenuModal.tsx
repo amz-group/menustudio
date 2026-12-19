@@ -1,16 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Lock, X } from 'lucide-react';
+import { Check, Globe, Lock, X } from 'lucide-react';
 import type {
   AppLanguage,
   BusinessType,
   CurrencyCode,
   DigitalMenu,
   ImagePreset,
+  LocalizedLabelTranslation,
+  MenuLanguage,
   MenuThemeId,
   PlanId,
 } from '../types';
 import { getDict } from '../utils/i18n';
-import { isThemeUnlocked, slugifyMenuName } from '../utils/plans';
+import {
+  getMenuLanguageConfig,
+  MENU_LANGUAGES,
+  toggleEnabledMenuLanguage,
+} from '../utils/menuLanguages';
+import { isMenuLanguageUnlocked, isThemeUnlocked, slugifyMenuName } from '../utils/plans';
 import { THEME_LIST } from '../utils/themes';
 
 interface CreateMenuModalProps {
@@ -37,8 +44,24 @@ export function CreateMenuModal({
   const [subtitle, setSubtitle] = useState('');
   const [businessType, setBusinessType] = useState<BusinessType>('restaurant');
   const [currency, setCurrency] = useState<CurrencyCode>('IQD');
+  const [primaryLanguage, setPrimaryLanguage] = useState<MenuLanguage>('ckb');
+  const [enabledLanguages, setEnabledLanguages] = useState<MenuLanguage[]>(['ckb']);
   const [themeId, setThemeId] = useState<MenuThemeId>('classic_luxury');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    const filtered = enabledLanguages.filter((c) => isMenuLanguageUnlocked(planId, c));
+    if (filtered.length === 0) {
+      setPrimaryLanguage('ckb');
+      setEnabledLanguages(['ckb']);
+    } else if (filtered.length !== enabledLanguages.length) {
+      setEnabledLanguages(filtered);
+      if (!filtered.includes(primaryLanguage)) {
+        setPrimaryLanguage(filtered[0]);
+      }
+    }
+  }, [open, planId, enabledLanguages, primaryLanguage]);
 
   useEffect(() => {
     if (!open) return;
@@ -51,29 +74,43 @@ export function CreateMenuModal({
 
   if (!open) return null;
 
+  const handleToggleLanguage = (code: MenuLanguage) => {
+    if (!isMenuLanguageUnlocked(planId, code)) {
+      onUpgradePrompt();
+      return;
+    }
+    const next = toggleEnabledMenuLanguage(primaryLanguage, enabledLanguages, code);
+    setPrimaryLanguage(next.primary);
+    setEnabledLanguages(next.enabled);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
       setError(language === 'ckb' ? 'تکایە ناوی مێنوو بنووسە' : 'Please enter a menu name');
       return;
     }
+    const safeEnabled = enabledLanguages.filter((c) => isMenuLanguageUnlocked(planId, c));
+    const finalEnabled: MenuLanguage[] = safeEnabled.length > 0 ? safeEnabled : ['ckb'];
+    const safePrimary: MenuLanguage = finalEnabled.includes(primaryLanguage)
+      ? primaryLanguage
+      : finalEnabled[0];
+    const primaryConfig = getMenuLanguageConfig(safePrimary);
     const now = new Date().toISOString();
     const menuId = `menu-${Date.now().toString(36)}`;
     const catId = `cat-${Date.now().toString(36)}`;
     const coverPreset: ImagePreset =
       businessType === 'cafe' ? 'cappuccino' : businessType === 'sweets' ? 'baklava' : 'steak';
-    const defaultCatName =
-      businessType === 'cafe'
-        ? language === 'ckb'
-          ? 'قاوە و خواردنەوەکان'
-          : 'Coffee & Drinks'
-        : businessType === 'sweets'
-        ? language === 'ckb'
-          ? 'شیرینەمەنییەکان'
-          : 'Desserts & Pastries'
-        : language === 'ckb'
-        ? 'خواردنە سەرەکییەکان'
-        : 'Main Dishes';
+    const defaultCatName = primaryConfig.labels.defaultCategories[businessType];
+
+    // Pre-populate starter category translations for every extra enabled language
+    const starterCatTranslations: Partial<Record<MenuLanguage, LocalizedLabelTranslation>> = {};
+    for (const langCode of finalEnabled) {
+      if (langCode === safePrimary) continue;
+      starterCatTranslations[langCode] = {
+        name: getMenuLanguageConfig(langCode).labels.defaultCategories[businessType],
+      };
+    }
 
     const newMenu: DigitalMenu = {
       id: menuId,
@@ -84,7 +121,9 @@ export function CreateMenuModal({
       businessType,
       themeId: isThemeUnlocked(planId, themeId) ? themeId : 'classic_luxury',
       currency,
-      language,
+      language: safePrimary,
+      enabledLanguages: finalEnabled,
+      translations: {},
       status: 'draft',
       coverPreset,
       views: 0,
@@ -97,6 +136,7 @@ export function CreateMenuModal({
           ownerId,
           menuId,
           name: defaultCatName,
+          translations: starterCatTranslations,
           iconKey:
             businessType === 'cafe'
               ? 'coffee'
@@ -113,8 +153,20 @@ export function CreateMenuModal({
     onCreate(newMenu);
     setName('');
     setSubtitle('');
+    setPrimaryLanguage('ckb');
+    setEnabledLanguages(['ckb']);
     setError('');
     onClose();
+  };
+
+  const getTierBadgeLabel = (requiredPlan: PlanId): string => {
+    if (requiredPlan === 'pro') {
+      return language === 'ckb' ? 'پڕۆ' : 'Pro';
+    }
+    if (requiredPlan === 'business') {
+      return language === 'ckb' ? 'بزنس' : 'Business';
+    }
+    return language === 'ckb' ? 'خۆڕایی' : 'Free';
   };
 
   return (
@@ -191,6 +243,86 @@ export function CreateMenuModal({
                 <option value="USD">USD</option>
               </select>
             </label>
+          </div>
+
+          {/* Multi-select Plan-gated Menu Languages */}
+          <div>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#5A483B]">
+                <Globe className="h-3.5 w-3.5 text-[#A67B35]" />
+                {dict.editor.language} ({enabledLanguages.length})
+              </span>
+              <span className="text-[11px] text-[#8A7562]">
+                {language === 'ckb'
+                  ? 'دەتوانیت چەند زمانێک چالاک بکەیت بۆ کڕیار'
+                  : 'Enable multiple options for guests to switch'}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {MENU_LANGUAGES.map((item) => {
+                const unlocked = isMenuLanguageUnlocked(planId, item.code);
+                const active = enabledLanguages.includes(item.code);
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleToggleLanguage(item.code)}
+                    className={`flex flex-col justify-between rounded-xl border px-2.5 py-2 text-start transition-all ${
+                      active
+                        ? 'border-[#B0843B] bg-[#FBF4E6] text-[#24160F] shadow-2xs'
+                        : unlocked
+                        ? 'border-[#E6DCCD] bg-white text-[#24160F] hover:border-[#C9B390]'
+                        : 'border-[#EAE1D3] bg-[#F6F1E9] text-[#7D6A59] hover:border-[#C9B390]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="truncate text-[12px] font-semibold">
+                        {item.shortName}
+                      </span>
+                      {active ? (
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#B0843B] text-white">
+                          <Check className="h-3 w-3" />
+                        </span>
+                      ) : !unlocked ? (
+                        <Lock className="h-3 w-3 shrink-0 text-[#A08669]" />
+                      ) : null}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-1 text-[10px]">
+                      <span className="truncate text-[#8A7562]">
+                        {language === 'ckb' ? item.nameKu : item.nameEn}
+                      </span>
+                      {!unlocked && (
+                        <span className="shrink-0 font-semibold text-[#9C6B16]">
+                          {getTierBadgeLabel(item.requiredPlan)}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            {enabledLanguages.length > 1 && (
+              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#E6DCCD] bg-white px-3 py-2 text-[12px]">
+                <span className="font-medium text-[#5A483B]">
+                  {language === 'ckb' ? 'زمانی سەرەکی (پێشەکی):' : 'Default opening language:'}
+                </span>
+                <select
+                  value={primaryLanguage}
+                  onChange={(e) => setPrimaryLanguage(e.target.value as MenuLanguage)}
+                  className="rounded-lg border border-[#D9CBB6] bg-[#FCF9F4] px-2.5 py-1 text-[12px] font-semibold text-[#24160F]"
+                >
+                  {enabledLanguages.map((code) => {
+                    const cfg = getMenuLanguageConfig(code);
+                    return (
+                      <option key={code} value={code}>
+                        {cfg.nativeName}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            )}
           </div>
 
           <div>

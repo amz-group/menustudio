@@ -149,9 +149,22 @@ service cloud.firestore {
         && (!('customTextColor' in opt) || isValidHex(opt.customTextColor));
     }
 
+    function isValidMenuLanguageList(langs) {
+      return langs is list
+        && langs.size() >= 1
+        && langs.size() <= 8
+        && langs.hasOnly(['ckb', 'ar', 'en', 'tr', 'fa', 'kmr', 'fr', 'de']);
+    }
+
+    function isValidTranslationsMap(t) {
+      return t is map
+        && t.keys().size() <= 8
+        && t.keys().hasOnly(['ckb', 'ar', 'en', 'tr', 'fa', 'kmr', 'fr', 'de']);
+    }
+
     function isValidMenu(data) {
       return data.keys().hasAll(['ownerId', 'slug', 'name', 'businessType', 'themeId', 'currency', 'language', 'status', 'coverPreset', 'views', 'itemCount', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'slug', 'name', 'subtitle', 'businessType', 'themeId', 'customAccent', 'designOptions', 'currency', 'language', 'status', 'coverPreset', 'address', 'phone', 'views', 'itemCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'slug', 'name', 'subtitle', 'businessType', 'themeId', 'customAccent', 'designOptions', 'currency', 'language', 'enabledLanguages', 'translations', 'status', 'coverPreset', 'address', 'phone', 'views', 'itemCount', 'createdAt', 'updatedAt'])
         && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
         && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
@@ -161,7 +174,9 @@ service cloud.firestore {
         && (!('customAccent' in data) || isValidHex(data.customAccent))
         && (!('designOptions' in data) || isValidDesignOptions(data.designOptions))
         && data.currency in ['IQD', 'USD']
-        && data.language in ['ckb', 'en']
+        && data.language in ['ckb', 'ar', 'en', 'tr', 'fa', 'kmr', 'fr', 'de']
+        && (!('enabledLanguages' in data) || isValidMenuLanguageList(data.enabledLanguages))
+        && (!('translations' in data) || isValidTranslationsMap(data.translations))
         && data.status in ['draft', 'published']
         && data.coverPreset is string && data.coverPreset.size() <= 40 && data.coverPreset.matches('^[a-z0-9_]+$')
         && (!('address' in data) || (data.address is string && data.address.size() <= 160))
@@ -174,11 +189,12 @@ service cloud.firestore {
 
     function isValidCategory(data, menuId) {
       return data.keys().hasAll(['ownerId', 'menuId', 'name', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'menuId', 'name', 'description', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'menuId', 'name', 'description', 'translations', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt'])
         && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
         && data.menuId is string && data.menuId == menuId && isValidId(data.menuId)
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
         && (!('description' in data) || (data.description is string && data.description.size() <= 160))
+        && (!('translations' in data) || isValidTranslationsMap(data.translations))
         && data.iconKey is string && data.iconKey.size() <= 32 && data.iconKey.matches('^[a-z0-9_]+$')
         && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 500
         && data.createdAt is timestamp
@@ -187,12 +203,13 @@ service cloud.firestore {
 
     function isValidMenuItem(data, menuId) {
       return data.keys().hasAll(['ownerId', 'menuId', 'categoryId', 'name', 'price', 'imagePreset', 'available', 'featured', 'sortOrder', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'menuId', 'categoryId', 'name', 'description', 'price', 'imagePreset', 'imageUrl', 'available', 'featured', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'menuId', 'categoryId', 'name', 'description', 'translations', 'price', 'imagePreset', 'imageUrl', 'available', 'featured', 'sortOrder', 'createdAt', 'updatedAt'])
         && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
         && data.menuId is string && data.menuId == menuId && isValidId(data.menuId)
         && data.categoryId is string && isValidId(data.categoryId)
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
         && (!('description' in data) || (data.description is string && data.description.size() <= 240))
+        && (!('translations' in data) || isValidTranslationsMap(data.translations))
         && data.price is number && data.price >= 0 && data.price <= 100000000
         && data.imagePreset is string && data.imagePreset.size() <= 40 && data.imagePreset.matches('^[a-z0-9_]+$')
         && (!('imageUrl' in data) || isValidImageSource(data.imageUrl))
@@ -326,7 +343,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'name', 'subtitle', 'businessType', 'themeId', 'customAccent', 'designOptions', 'currency', 'language', 'status', 'coverPreset', 'address', 'phone', 'itemCount', 'updatedAt'])
+          incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'name', 'subtitle', 'businessType', 'themeId', 'customAccent', 'designOptions', 'currency', 'language', 'enabledLanguages', 'translations', 'status', 'coverPreset', 'address', 'phone', 'itemCount', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
         );
       allow delete: if isValidId(menuId) && isAuthenticatedAccount() && existing().ownerId == request.auth.uid;
@@ -350,7 +367,7 @@ service cloud.firestore {
           && incoming().menuId == existing().menuId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'iconKey', 'sortOrder', 'updatedAt']);
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'translations', 'iconKey', 'sortOrder', 'updatedAt']);
         allow delete: if isValidId(menuId) && isValidId(categoryId) && isMenuOwner(menuId);
       }
 
@@ -373,7 +390,7 @@ service cloud.firestore {
           && incoming().menuId == existing().menuId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'name', 'description', 'price', 'imagePreset', 'imageUrl', 'available', 'featured', 'sortOrder', 'updatedAt']);
+          && incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'name', 'description', 'translations', 'price', 'imagePreset', 'imageUrl', 'available', 'featured', 'sortOrder', 'updatedAt']);
         allow delete: if isValidId(menuId) && isValidId(itemId) && isMenuOwner(menuId);
       }
 

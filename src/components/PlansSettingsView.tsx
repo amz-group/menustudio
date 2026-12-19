@@ -491,6 +491,24 @@ export function PlansSettingsView({
                       {def.allowedThemes.length} / 5
                     </span>
                   </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <span className={isFeatured ? 'text-[#D8C9B5]' : 'text-[#5A483B]'}>
+                      {dict.plans.menuLanguagesLimit}
+                    </span>
+                    <span className="text-end font-semibold">
+                      {planKey === 'free'
+                        ? isCkb
+                          ? 'کوردی سۆرانی'
+                          : 'Kurdish (Sorani)'
+                        : planKey === 'pro'
+                        ? isCkb
+                          ? 'کوردی · عەرەبی · ئینگلیزی'
+                          : 'Kurdish · Arabic · English'
+                        : isCkb
+                        ? `هەموو زمانەکان (${def.allowedMenuLanguages.length})`
+                        : `All Languages (${def.allowedMenuLanguages.length})`}
+                    </span>
+                  </li>
                   {[
                     { label: dict.plans.customBrand, ok: def.customBranding },
                     { label: dict.plans.svgExport, ok: def.qrDownloadSvg },
@@ -597,7 +615,7 @@ export function PlansSettingsView({
             <label className="block space-y-1.5 text-[12.5px] font-medium text-[#5A483B]">
               <span className="inline-flex items-center gap-1.5">
                 <Globe className="h-3.5 w-3.5" />
-                {dict.editor.language}
+                {dict.editor.interfaceLanguage}
               </span>
               <select
                 value={profile.language}

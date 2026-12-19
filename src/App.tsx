@@ -566,7 +566,11 @@ function StudioApp() {
         const old = previous.categories.find((x) => x.id === c.id);
         if (
           old &&
-          (old.name !== c.name || old.iconKey !== c.iconKey || old.sortOrder !== c.sortOrder)
+          (old.name !== c.name ||
+            old.description !== c.description ||
+            old.iconKey !== c.iconKey ||
+            old.sortOrder !== c.sortOrder ||
+            JSON.stringify(old.translations ?? null) !== JSON.stringify(c.translations ?? null))
         ) {
           upsertCategoryCloud(c, false).catch(() => {});
         }
@@ -596,7 +600,8 @@ function StudioApp() {
             old.featured !== it.featured ||
             old.imagePreset !== it.imagePreset ||
             old.imageUrl !== it.imageUrl ||
-            old.categoryId !== it.categoryId)
+            old.categoryId !== it.categoryId ||
+            JSON.stringify(old.translations ?? null) !== JSON.stringify(it.translations ?? null))
         ) {
           upsertItemCloud(it, false).catch(() => {});
         }
@@ -618,6 +623,10 @@ function StudioApp() {
       previous.customAccent !== updated.customAccent ||
       previous.currency !== updated.currency ||
       previous.language !== updated.language ||
+      JSON.stringify(previous.enabledLanguages ?? null) !==
+        JSON.stringify(updated.enabledLanguages ?? null) ||
+      JSON.stringify(previous.translations ?? null) !==
+        JSON.stringify(updated.translations ?? null) ||
       previous.status !== updated.status ||
       previous.coverPreset !== updated.coverPreset ||
       previous.address !== updated.address ||

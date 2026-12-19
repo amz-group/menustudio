@@ -77,6 +77,7 @@ export interface Dictionary {
     categoriesLimit: string;
     itemsLimit: string;
     themesLimit: string;
+    menuLanguagesLimit: string;
     customBrand: string;
     svgExport: string;
     watermarkFree: string;
@@ -96,6 +97,7 @@ export interface Dictionary {
     phone: string;
     currency: string;
     language: string;
+    interfaceLanguage: string;
     coverPhoto: string;
     saveChanges: string;
     savedNotice: string;
@@ -319,6 +321,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       categoriesLimit: 'بەش بۆ هەر مێنوویەک',
       itemsLimit: 'بەرهەم بۆ هەر مێنوویەک',
       themesLimit: 'شێوازی دیزاین',
+      menuLanguagesLimit: 'زمانی مێنوو',
       customBrand: 'ڕەنگی براند و لۆگۆ',
       svgExport: 'داگرتنی QR بە SVG',
       watermarkFree: 'لادانی نیشانەی ستۆدیۆ',
@@ -338,6 +341,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       phone: 'ژمارەی مۆبایل',
       currency: 'دراو',
       language: 'زمانی مێنوو',
+      interfaceLanguage: 'زمانی ڕووکاری ستۆدیۆ',
       coverPhoto: 'شێوەی سەرەکی',
       saveChanges: 'پاشەکەوتکردن',
       savedNotice: 'گۆڕانکارییەکان پاشەکەوت کران',
@@ -560,6 +564,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       categoriesLimit: 'Categories per menu',
       itemsLimit: 'Products per menu',
       themesLimit: 'Design themes',
+      menuLanguagesLimit: 'Menu languages',
       customBrand: 'Custom brand accent',
       svgExport: 'QR SVG export',
       watermarkFree: 'Remove studio footer',
@@ -579,6 +584,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       phone: 'Phone Number',
       currency: 'Currency',
       language: 'Menu Language',
+      interfaceLanguage: 'Studio Interface Language',
       coverPhoto: 'Cover Style',
       saveChanges: 'Save Changes',
       savedNotice: 'Changes saved',

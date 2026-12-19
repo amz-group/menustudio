@@ -57,7 +57,17 @@
         "customAccent": { "type": "string", "maxLength": 20, "pattern": "^#[0-9a-fA-F]{6}$" },
         "designOptions": { "type": "object", "description": "Layout, header, card, font, radius, price, and color overrides." },
         "currency": { "type": "string", "enum": ["IQD", "USD"] },
-        "language": { "type": "string", "enum": ["ckb", "en"] },
+        "language": { "type": "string", "enum": ["ckb", "ar", "en", "tr", "fa", "kmr", "fr", "de"] },
+        "enabledLanguages": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "enum": ["ckb", "ar", "en", "tr", "fa", "kmr", "fr", "de"] },
+          "description": "Languages customers can switch between when viewing this menu."
+        },
+        "translations": {
+          "type": "object",
+          "description": "Optional per-language translations of menu name, subtitle, and address."
+        },
         "status": { "type": "string", "enum": ["draft", "published"] },
         "coverPreset": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9_]+$" },
         "address": { "type": "string", "maxLength": 160 },
@@ -78,6 +88,10 @@
         "menuId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "name": { "type": "string", "minLength": 1, "maxLength": 80 },
         "description": { "type": "string", "maxLength": 160 },
+        "translations": {
+          "type": "object",
+          "description": "Optional per-language translations of category name and description."
+        },
         "iconKey": { "type": "string", "maxLength": 32, "pattern": "^[a-z0-9_]+$" },
         "sortOrder": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -95,6 +109,10 @@
         "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "name": { "type": "string", "minLength": 1, "maxLength": 100 },
         "description": { "type": "string", "maxLength": 240 },
+        "translations": {
+          "type": "object",
+          "description": "Optional per-language translations of item name and description."
+        },
         "price": { "type": "number" },
         "imagePreset": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9_]+$" },
         "imageUrl": { "type": "string", "maxLength": 150000 },

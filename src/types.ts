@@ -1,4 +1,5 @@
 export type AppLanguage = 'ckb' | 'en';
+export type MenuLanguage = 'ckb' | 'ar' | 'en' | 'tr' | 'fa' | 'kmr' | 'fr' | 'de';
 export type CurrencyCode = 'IQD' | 'USD';
 export type PlanId = 'free' | 'pro' | 'business';
 export type PaidPlanId = 'pro' | 'business';
@@ -78,12 +79,24 @@ export type AppView =
 
 export type EditorTab = 'info' | 'categories' | 'products' | 'design' | 'publish';
 
+export interface LocalizedLabelTranslation {
+  name?: string;
+  description?: string;
+}
+
+export interface MenuTextTranslation {
+  name?: string;
+  subtitle?: string;
+  address?: string;
+}
+
 export interface MenuCategory {
   id: string;
   ownerId: string;
   menuId: string;
   name: string;
   description?: string;
+  translations?: Partial<Record<MenuLanguage, LocalizedLabelTranslation>>;
   iconKey: CategoryIconKey;
   sortOrder: number;
   createdAt: string;
@@ -97,6 +110,7 @@ export interface MenuItem {
   categoryId: string;
   name: string;
   description?: string;
+  translations?: Partial<Record<MenuLanguage, LocalizedLabelTranslation>>;
   price: number;
   imagePreset: ImagePreset;
   imageUrl?: string;
@@ -118,7 +132,9 @@ export interface DigitalMenu {
   customAccent?: string;
   designOptions?: MenuDesignOptions;
   currency: CurrencyCode;
-  language: AppLanguage;
+  language: MenuLanguage;
+  enabledLanguages?: MenuLanguage[];
+  translations?: Partial<Record<MenuLanguage, MenuTextTranslation>>;
   status: MenuStatus;
   coverPreset: ImagePreset;
   address?: string;
