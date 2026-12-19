@@ -50,6 +50,7 @@ export function MobileMenuPreview({
   const [selectedCatId, setSelectedCatId] = useState<string>('all');
   const [logoFailed, setLogoFailed] = useState(false);
 
+  const isFull = fullPage || frameless;
   const theme = getThemeConfig(menu.themeId);
   const design = resolveDesignOptions(menu.designOptions);
   const dict = getDict(menu.language);
@@ -79,12 +80,17 @@ export function MobileMenuPreview({
     return item.categoryId === activeCatId;
   });
 
-  const heroHeightClass =
-    design.coverHeight === 'compact'
-      ? 'h-24'
+  const heroHeightClass = isFull
+    ? design.coverHeight === 'compact'
+      ? 'h-40 sm:h-44'
       : design.coverHeight === 'tall'
-      ? 'h-44'
-      : 'h-34';
+      ? 'h-64 sm:h-72'
+      : 'h-52 sm:h-56'
+    : design.coverHeight === 'compact'
+    ? 'h-24'
+    : design.coverHeight === 'tall'
+    ? 'h-44'
+    : 'h-34';
 
   const hasCustomLogo = Boolean(isValidImageSource(design.logoUrl) && !logoFailed);
 
@@ -94,7 +100,9 @@ export function MobileMenuPreview({
 
   const venueBadge = (
     <div
-      className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/25 bg-black/30"
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/25 bg-black/30 ${
+        isFull ? 'h-13 w-13' : 'h-9 w-9'
+      }`}
       style={{ color: accent }}
     >
       {hasCustomLogo ? (
@@ -106,11 +114,11 @@ export function MobileMenuPreview({
           className="h-full w-full object-cover"
         />
       ) : menu.businessType === 'cafe' ? (
-        <Coffee className="h-4 w-4" />
+        <Coffee className={isFull ? 'h-6 w-6' : 'h-4 w-4'} />
       ) : menu.businessType === 'sweets' ? (
-        <CakeSlice className="h-4 w-4" />
+        <CakeSlice className={isFull ? 'h-6 w-6' : 'h-4 w-4'} />
       ) : (
-        <Utensils className="h-4 w-4" />
+        <Utensils className={isFull ? 'h-6 w-6' : 'h-4 w-4'} />
       )}
     </div>
   );
@@ -145,7 +153,9 @@ export function MobileMenuPreview({
       return (
         <span
           dir="ltr"
-          className="inline-block px-2 py-0.5 font-mono-nums text-[10px] font-semibold tabular-nums"
+          className={`inline-block font-mono-nums font-semibold tabular-nums ${
+            isFull ? 'px-2.5 py-1 text-[13px]' : 'px-2 py-0.5 text-[10px]'
+          }`}
           style={{
             backgroundColor: `${accent}20`,
             color: accent,
@@ -159,7 +169,9 @@ export function MobileMenuPreview({
     return (
       <span
         dir="ltr"
-        className="inline-block font-mono-nums text-[10.5px] font-semibold tabular-nums"
+        className={`inline-block font-mono-nums font-bold tabular-nums ${
+          isFull ? 'text-[14px]' : 'text-[10.5px]'
+        }`}
         style={{ color: accent }}
       >
         {formatted}
@@ -170,8 +182,12 @@ export function MobileMenuPreview({
   const phoneContent = (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`flex flex-col overflow-hidden ${
-        fullPage ? 'mx-auto min-h-screen w-full max-w-md shadow-xl' : 'h-full w-full'
+      className={`flex flex-col ${
+        fullPage
+          ? 'min-h-dvh w-full sm:mx-auto sm:min-h-[calc(100dvh-3rem)] sm:max-w-[540px] sm:overflow-hidden sm:rounded-[28px] sm:shadow-2xl'
+          : frameless
+          ? 'min-h-full w-full'
+          : 'h-full w-full overflow-hidden'
       }`}
       style={{
         backgroundColor: canvasBg,
@@ -182,45 +198,61 @@ export function MobileMenuPreview({
       {/* Header Style Variants */}
       {design.headerStyle === 'compact' ? (
         <div
-          className="flex shrink-0 items-center gap-3 px-4 py-3.5"
+          className={`flex shrink-0 items-center ${isFull ? 'gap-3.5 px-4 py-5' : 'gap-3 px-4 py-3.5'}`}
           style={{ backgroundColor: headerBg }}
         >
           {venueBadge}
           <div className="min-w-0 flex-1 text-start">
-            <div
-              className="truncate text-[14.5px] font-bold text-[#FFF8EC]"
+            <h1
+              className={`truncate font-bold text-[#FFF8EC] ${
+                isFull ? 'text-[20px] sm:text-[22px]' : 'text-[14.5px]'
+              }`}
               style={{ fontFamily: fonts.heading }}
             >
               {menu.name}
-            </div>
+            </h1>
             {menu.subtitle && (
-              <div className="truncate text-[10px] text-[#E6D7C3]">{menu.subtitle}</div>
+              <p
+                className={`text-[#E6D7C3] ${
+                  isFull ? 'mt-0.5 line-clamp-2 text-[13px]' : 'truncate text-[10px]'
+                }`}
+              >
+                {menu.subtitle}
+              </p>
             )}
           </div>
         </div>
       ) : design.headerStyle === 'centered_crest' ? (
         <div
-          className="relative shrink-0 px-4 py-5 text-center"
+          className={`relative shrink-0 text-center ${isFull ? 'px-4 py-7' : 'px-4 py-5'}`}
           style={{ backgroundColor: headerBg }}
         >
           <div
-            className="mx-auto flex flex-col items-center rounded-xl border px-3 py-3"
+            className={`mx-auto flex flex-col items-center rounded-2xl border ${
+              isFull ? 'px-4 py-5' : 'px-3 py-3'
+            }`}
             style={{ borderColor: `${accent}66` }}
           >
             {venueBadge}
-            <div
-              className="mt-2 text-[15px] font-bold leading-snug text-[#FFF8EC]"
+            <h1
+              className={`font-bold leading-snug text-[#FFF8EC] ${
+                isFull ? 'mt-3 text-[21px] sm:text-[23px]' : 'mt-2 text-[15px]'
+              }`}
               style={{ fontFamily: fonts.heading }}
             >
               {menu.name}
-            </div>
+            </h1>
             {menu.subtitle && (
-              <div className="mt-0.5 text-[10px] text-[#E6D7C3] line-clamp-1">
+              <p
+                className={`text-[#E6D7C3] ${
+                  isFull ? 'mt-1 line-clamp-2 text-[13px]' : 'mt-0.5 line-clamp-1 text-[10px]'
+                }`}
+              >
                 {menu.subtitle}
-              </div>
+              </p>
             )}
             <div
-              className="mt-2 h-[1.5px] w-12 rounded-full"
+              className={`rounded-full ${isFull ? 'mt-3 h-[2px] w-16' : 'mt-2 h-[1.5px] w-12'}`}
               style={{ backgroundColor: accent }}
             />
           </div>
@@ -234,40 +266,54 @@ export function MobileMenuPreview({
             preset={menu.coverPreset}
             alt={menu.name}
             className="h-full w-full opacity-90"
-            iconClassName={compact ? 'h-9 w-9' : 'h-12 w-12'}
+            iconClassName={isFull ? 'h-16 w-16' : compact ? 'h-9 w-9' : 'h-12 w-12'}
           />
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center"
+            className={`absolute inset-0 flex flex-col items-center justify-center text-center ${
+              isFull ? 'px-5' : 'px-4'
+            }`}
             style={{
               background:
-                'linear-gradient(180deg, rgba(16,10,6,0.42) 0%, rgba(16,10,6,0.80) 100%)',
+                'linear-gradient(180deg, rgba(16,10,6,0.38) 0%, rgba(16,10,6,0.82) 100%)',
             }}
           >
-            <div className="mb-1.5">{venueBadge}</div>
-            <div
-              className="text-[15px] font-bold leading-snug text-[#FFF8EC] line-clamp-1"
+            <div className={isFull ? 'mb-2.5' : 'mb-1.5'}>{venueBadge}</div>
+            <h1
+              className={`font-bold leading-snug text-[#FFF8EC] ${
+                isFull ? 'text-[22px] sm:text-[24px] line-clamp-2' : 'text-[15px] line-clamp-1'
+              }`}
               style={{ fontFamily: fonts.heading }}
             >
               {menu.name}
-            </div>
+            </h1>
             {menu.subtitle && (
-              <div className="mt-0.5 text-[10px] text-[#E6D7C3] line-clamp-1">
+              <p
+                className={`text-[#E6D7C3] ${
+                  isFull ? 'mt-1 max-w-sm text-[13px] line-clamp-2' : 'mt-0.5 text-[10px] line-clamp-1'
+                }`}
+              >
                 {menu.subtitle}
-              </div>
+              </p>
             )}
           </div>
         </div>
       )}
 
-      {/* Category tabs */}
+      {/* Category tabs — sticky on full-page customer menu for effortless mobile browsing */}
       <div
-        className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto border-b px-3 py-2.5"
+        className={`no-scrollbar flex shrink-0 items-center overflow-x-auto border-b ${
+          isFull
+            ? 'sticky top-0 z-20 gap-2 px-4 py-3 shadow-[0_2px_10px_rgba(0,0,0,0.06)]'
+            : 'gap-1.5 px-3 py-2.5'
+        }`}
         style={{ borderColor: theme.border, backgroundColor: surfaceBg }}
       >
         <button
           type="button"
           onClick={() => setSelectedCatId('all')}
-          className="shrink-0 whitespace-nowrap px-2.5 py-1.5 text-[10px] font-semibold transition-colors"
+          className={`shrink-0 whitespace-nowrap font-semibold transition-colors ${
+            isFull ? 'min-h-[38px] px-4 py-2 text-[13px]' : 'px-2.5 py-1.5 text-[10px]'
+          }`}
           style={{
             borderRadius: radii.chip,
             backgroundColor: activeCatId === 'all' ? accent : theme.chipInactiveBg,
@@ -284,14 +330,18 @@ export function MobileMenuPreview({
               key={cat.id}
               type="button"
               onClick={() => setSelectedCatId(cat.id)}
-              className="flex shrink-0 items-center gap-1 whitespace-nowrap px-2.5 py-1.5 text-[10px] font-semibold transition-colors"
+              className={`flex shrink-0 items-center whitespace-nowrap font-semibold transition-colors ${
+                isFull
+                  ? 'min-h-[38px] gap-1.5 px-3.5 py-2 text-[13px]'
+                  : 'gap-1 px-2.5 py-1.5 text-[10px]'
+              }`}
               style={{
                 borderRadius: radii.chip,
                 backgroundColor: active ? accent : theme.chipInactiveBg,
                 color: active ? theme.accentText : theme.chipInactiveText,
               }}
             >
-              <Icon className="h-3 w-3" />
+              <Icon className={isFull ? 'h-3.5 w-3.5' : 'h-3 w-3'} />
               <span>{cat.name}</span>
             </button>
           );
@@ -299,10 +349,14 @@ export function MobileMenuPreview({
       </div>
 
       {/* Divider title */}
-      <div className="flex shrink-0 items-center gap-2.5 px-4 pt-3 pb-2">
+      <div
+        className={`flex shrink-0 items-center gap-3 ${
+          isFull ? 'px-4 pt-5 pb-3' : 'px-4 pt-3 pb-2'
+        }`}
+      >
         <span className="h-px flex-1" style={{ backgroundColor: theme.border }} />
         <span
-          className="text-[11.5px] font-semibold"
+          className={`font-semibold ${isFull ? 'text-[15px]' : 'text-[11.5px]'}`}
           style={{ color: textPrimary, fontFamily: fonts.heading }}
         >
           {activeCatId === 'all'
@@ -313,27 +367,37 @@ export function MobileMenuPreview({
       </div>
 
       {/* Menu items area supporting List, 2-Column Grid, and Fine-Dining Editorial layouts */}
-      <div className={`flex-1 overflow-y-auto px-3 pb-4 ${compact ? 'max-h-[268px]' : ''}`}>
+      <div
+        className={`flex-1 ${
+          fullPage
+            ? 'px-4 pb-8'
+            : frameless
+            ? 'px-4 pb-6'
+            : `overflow-y-auto px-3 pb-4 ${compact ? 'max-h-[268px]' : ''}`
+        }`}
+      >
         {filteredItems.length === 0 ? (
           <div
-            className="rounded-xl border border-dashed p-5 text-center text-[11px]"
+            className={`rounded-xl border border-dashed text-center ${
+              isFull ? 'p-8 text-[13.5px]' : 'p-5 text-[11px]'
+            }`}
             style={{ borderColor: theme.border, color: textSecondary }}
           >
             {dict.editor.emptyItems}
           </div>
         ) : design.layoutStyle === 'grid' ? (
-          <div className="grid grid-cols-2 gap-2">
+          <div className={`grid grid-cols-2 ${isFull ? 'gap-3' : 'gap-2'}`}>
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className={`flex flex-col overflow-hidden p-2 transition-opacity ${
-                  item.available ? 'opacity-100' : 'opacity-50'
-                }`}
+                className={`flex flex-col overflow-hidden transition-opacity ${
+                  isFull ? 'p-3' : 'p-2'
+                } ${item.available ? 'opacity-100' : 'opacity-50'}`}
                 style={getCardContainerStyle()}
               >
                 {design.showImages && (
                   <div
-                    className="mb-1.5 h-16 w-full overflow-hidden"
+                    className={`w-full overflow-hidden ${isFull ? 'mb-2.5 h-32 sm:h-36' : 'mb-1.5 h-16'}`}
                     style={{ borderRadius: radii.media }}
                   >
                     <DishVisual
@@ -341,21 +405,23 @@ export function MobileMenuPreview({
                       imageUrl={item.imageUrl}
                       alt={item.name}
                       className="h-full w-full"
-                      iconClassName="h-5 w-5"
+                      iconClassName={isFull ? 'h-8 w-8' : 'h-5 w-5'}
                       showSheen={false}
                     />
                   </div>
                 )}
-                <div className="flex items-start justify-between gap-1">
+                <div className="flex items-start justify-between gap-1.5">
                   <span
-                    className="line-clamp-1 text-[10.5px] font-semibold"
+                    className={`font-semibold leading-snug ${
+                      isFull ? 'line-clamp-2 text-[14px]' : 'line-clamp-1 text-[10.5px]'
+                    }`}
                     style={{ color: textPrimary, fontFamily: fonts.heading }}
                   >
                     {item.name}
                   </span>
                   {item.featured && design.showFeaturedBadge && (
                     <Sparkles
-                      className="mt-0.5 h-2.5 w-2.5 shrink-0"
+                      className={`mt-0.5 shrink-0 ${isFull ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'}`}
                       style={{ color: accent }}
                       aria-label="Featured"
                     />
@@ -363,13 +429,19 @@ export function MobileMenuPreview({
                 </div>
                 {item.description && design.showDescriptions && (
                   <p
-                    className="mt-0.5 line-clamp-1 text-[9px]"
+                    className={`${
+                      isFull
+                        ? 'mt-1 line-clamp-2 text-[12px] leading-relaxed'
+                        : 'mt-0.5 line-clamp-1 text-[9px]'
+                    }`}
                     style={{ color: textSecondary }}
                   >
                     {item.description}
                   </p>
                 )}
-                <div className="mt-1.5">{renderPrice(item.price)}</div>
+                <div className={isFull ? 'mt-auto pt-2.5' : 'mt-1.5'}>
+                  {renderPrice(item.price)}
+                </div>
               </div>
             ))}
           </div>
@@ -378,19 +450,21 @@ export function MobileMenuPreview({
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className={`py-2.5 transition-opacity ${item.available ? 'opacity-100' : 'opacity-50'}`}
+                className={`transition-opacity ${isFull ? 'py-3.5' : 'py-2.5'} ${
+                  item.available ? 'opacity-100' : 'opacity-50'
+                }`}
                 style={{ borderColor: theme.border }}
               >
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex items-baseline gap-2">
                   <span
-                    className="shrink-0 text-[11px] font-bold"
+                    className={`font-bold ${isFull ? 'text-[15px]' : 'shrink-0 text-[11px]'}`}
                     style={{ color: textPrimary, fontFamily: fonts.heading }}
                   >
                     {item.name}
                   </span>
                   {item.featured && design.showFeaturedBadge && (
                     <Sparkles
-                      className="h-2.5 w-2.5 shrink-0 self-center"
+                      className={`shrink-0 self-center ${isFull ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'}`}
                       style={{ color: accent }}
                       aria-label="Featured"
                     />
@@ -403,7 +477,14 @@ export function MobileMenuPreview({
                   <span className="shrink-0">{renderPrice(item.price)}</span>
                 </div>
                 {item.description && design.showDescriptions && (
-                  <p className="mt-0.5 text-[9.5px] leading-snug" style={{ color: textSecondary }}>
+                  <p
+                    className={
+                      isFull
+                        ? 'mt-1 text-[12.5px] leading-relaxed'
+                        : 'mt-0.5 text-[9.5px] leading-snug'
+                    }
+                    style={{ color: textSecondary }}
+                  >
                     {item.description}
                   </p>
                 )}
@@ -411,18 +492,32 @@ export function MobileMenuPreview({
             ))}
           </div>
         ) : (
-          <div className={design.cardStyle === 'minimal' ? 'space-y-0.5' : 'space-y-2'}>
+          <div
+            className={
+              design.cardStyle === 'minimal'
+                ? 'space-y-1'
+                : isFull
+                ? 'space-y-3'
+                : 'space-y-2'
+            }
+          >
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className={`flex items-center gap-2.5 p-2 transition-opacity ${
-                  item.available ? 'opacity-100' : 'opacity-50'
-                }`}
+                className={`flex items-center transition-opacity ${
+                  isFull ? 'gap-3.5 p-3.5' : 'gap-2.5 p-2'
+                } ${item.available ? 'opacity-100' : 'opacity-50'}`}
                 style={getCardContainerStyle()}
               >
                 {design.showImages && (
                   <div
-                    className={`${compact ? 'h-10 w-10' : 'h-12 w-12'} shrink-0 overflow-hidden`}
+                    className={`shrink-0 overflow-hidden ${
+                      isFull
+                        ? 'h-20 w-20 sm:h-22 sm:w-22'
+                        : compact
+                        ? 'h-10 w-10'
+                        : 'h-12 w-12'
+                    }`}
                     style={{ borderRadius: radii.media }}
                   >
                     <DishVisual
@@ -430,22 +525,24 @@ export function MobileMenuPreview({
                       imageUrl={item.imageUrl}
                       alt={item.name}
                       className="h-full w-full"
-                      iconClassName={compact ? 'h-4 w-4' : 'h-5 w-5'}
+                      iconClassName={isFull ? 'h-7 w-7' : compact ? 'h-4 w-4' : 'h-5 w-5'}
                       showSheen={false}
                     />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <span
-                      className="truncate text-[11px] font-semibold"
+                      className={`font-semibold leading-snug ${
+                        isFull ? 'text-[15px] line-clamp-2' : 'truncate text-[11px]'
+                      }`}
                       style={{ color: textPrimary, fontFamily: fonts.heading }}
                     >
                       {item.name}
                     </span>
                     {item.featured && design.showFeaturedBadge && (
                       <Sparkles
-                        className="h-3 w-3 shrink-0"
+                        className={`shrink-0 ${isFull ? 'h-3.5 w-3.5' : 'h-3 w-3'}`}
                         style={{ color: accent }}
                         aria-label="Featured"
                       />
@@ -453,20 +550,25 @@ export function MobileMenuPreview({
                   </div>
                   {item.description && design.showDescriptions && (
                     <p
-                      className="mt-0.5 line-clamp-1 text-[9.5px]"
+                      className={
+                        isFull
+                          ? 'mt-1 line-clamp-2 text-[12.5px] leading-relaxed'
+                          : 'mt-0.5 line-clamp-1 text-[9.5px]'
+                      }
                       style={{ color: textSecondary }}
                     >
                       {item.description}
                     </p>
                   )}
                   {design.priceStyle !== 'accent_end' && (
-                    <div className="mt-0.5">{renderPrice(item.price)}</div>
+                    <div className={isFull ? 'mt-2' : 'mt-0.5'}>{renderPrice(item.price)}</div>
                   )}
                 </div>
                 {design.priceStyle === 'accent_end' ? (
                   <div className="shrink-0">{renderPrice(item.price)}</div>
                 ) : (
-                  !compact && (
+                  !compact &&
+                  !isFull && (
                     <div
                       className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
                       style={{
@@ -486,7 +588,9 @@ export function MobileMenuPreview({
         {/* Address & phone footer */}
         {design.showContactFooter && (menu.address || menu.phone) && (
           <div
-            className="mt-3 space-y-1 border p-2.5 text-[10px]"
+            className={`border ${
+              isFull ? 'mt-6 space-y-2 p-4 text-[13px]' : 'mt-3 space-y-1 p-2.5 text-[10px]'
+            }`}
             style={{
               borderColor: theme.border,
               color: textSecondary,
@@ -495,22 +599,35 @@ export function MobileMenuPreview({
             }}
           >
             {menu.address && (
-              <div className="flex items-start gap-1.5">
-                <MapPin className="mt-0.5 h-3 w-3 shrink-0" style={{ color: accent }} />
-                <span>{menu.address}</span>
+              <div className="flex items-start gap-2">
+                <MapPin
+                  className={`mt-0.5 shrink-0 ${isFull ? 'h-4 w-4' : 'h-3 w-3'}`}
+                  style={{ color: accent }}
+                />
+                <span className="leading-relaxed">{menu.address}</span>
               </div>
             )}
             {menu.phone && (
-              <div className="flex items-center gap-1.5" dir="ltr">
-                <Phone className="h-3 w-3 shrink-0" style={{ color: accent }} />
-                <span className="font-mono-nums">{menu.phone}</span>
-              </div>
+              <a
+                href={`tel:${menu.phone.replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-2 hover:underline"
+                dir="ltr"
+              >
+                <Phone
+                  className={`shrink-0 ${isFull ? 'h-4 w-4' : 'h-3 w-3'}`}
+                  style={{ color: accent }}
+                />
+                <span className="font-mono-nums font-medium">{menu.phone}</span>
+              </a>
             )}
           </div>
         )}
 
         {showWatermark && (
-          <div className="pt-2 text-center text-[9px] opacity-70" style={{ color: textSecondary }}>
+          <div
+            className={`text-center opacity-75 ${isFull ? 'pt-5 pb-2 text-[11.5px]' : 'pt-2 text-[9px]'}`}
+            style={{ color: textSecondary }}
+          >
             {dict.common.poweredBy}
           </div>
         )}
@@ -521,7 +638,7 @@ export function MobileMenuPreview({
   if (fullPage) {
     return (
       <div
-        className="min-h-dvh"
+        className="min-h-dvh w-full overflow-x-clip sm:px-4 sm:py-6"
         style={{ backgroundColor: theme.isDark ? '#0B0908' : '#EDE5D8' }}
       >
         {phoneContent}
@@ -530,13 +647,13 @@ export function MobileMenuPreview({
   }
 
   if (frameless) {
-    return <div className="w-full">{phoneContent}</div>;
+    return <div className="min-h-full w-full">{phoneContent}</div>;
   }
 
   return (
     <div
       className={`mx-auto w-full rounded-[28px] border-[5px] border-[#261810] bg-[#261810] shadow-[0_14px_30px_rgba(33,19,12,0.16)] ${
-        compact ? 'max-w-[244px]' : 'max-w-[264px]'
+        compact ? 'max-w-[300px] xl:max-w-[248px]' : 'max-w-[310px] xl:max-w-[268px]'
       }`}
     >
       <div className="mx-auto my-1 h-1.5 w-14 rounded-full bg-[#3E2B20]" />

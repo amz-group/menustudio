@@ -795,7 +795,7 @@ export function DesignStudioView({
           )}
         </div>
 
-        <aside className="mx-auto w-full max-w-[340px] rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20 xl:max-w-none">
+        <aside className="w-full rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20">
           <MobileMenuPreview
             menu={menu}
             compact

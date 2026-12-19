@@ -105,6 +105,19 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "menuId", "categoryId", "name", "price", "imagePreset", "available", "featured", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "MenuVisit": {
+      "title": "MenuVisit",
+      "description": "Anonymous visit event recorded when a customer opens a published menu via QR code or link.",
+      "type": "object",
+      "properties": {
+        "menuId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "device": { "type": "string", "enum": ["mobile", "tablet", "desktop"] },
+        "visitorId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["menuId", "dateKey", "device", "visitorId", "createdAt"]
     }
   },
   "firestore": {
@@ -127,6 +140,11 @@
     "/menus/{menuId}/items/{itemId}": {
       "schema": { "$ref": "#/entities/MenuItem" },
       "description": "Menu products under a menu."
+    },
+    "/menus/{menuId}/visits/{visitId}": {
+      "schema": { "$ref": "#/entities/MenuVisit" },
+      "description": "Anonymous visit analytics events recorded on published menus; readable only by the menu owner."
     }
   }
 }
+

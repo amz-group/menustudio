@@ -1044,7 +1044,7 @@ export function MenuEditorView({
         </div>
 
         {/* Live mobile mockup */}
-        <aside className="mx-auto w-full max-w-[340px] rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20 xl:max-w-none">
+        <aside className="w-full rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20">
           <div className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-[#24160F]">
             <Eye className="h-4 w-4 text-[#A67B35]" />
             <span>{dict.livePreview}</span>

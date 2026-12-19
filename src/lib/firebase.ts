@@ -42,9 +42,16 @@ import type {
   MenuCategory,
   MenuDesignOptions,
   MenuItem,
+  MenuVisitEvent,
   PaidPlanId,
+  VisitorDevice,
   WorkspaceProfile,
 } from '../types';
+import {
+  detectVisitorDevice,
+  formatDateKey,
+  getOrCreateVisitorId,
+} from '../utils/analytics';
 import { resolveDesignOptions, sanitizeDesignOptionsForCloud } from '../utils/designOptions';
 import { sanitizeImageSource } from '../utils/imageUpload';
 import { computeExpiryIso, isValidLicenseKeyFormat, normalizeLicenseKey } from '../utils/licenses';
@@ -943,3 +950,76 @@ export async function deleteItemCloud(menuId: string, itemId: string, newItemCou
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+export async function recordMenuVisitCloud(menuId: string): Promise<boolean> {
+  if (!menuId || !/^[a-zA-Z0-9_-]{1,128}$/.test(menuId)) return false;
+  const now = new Date();
+  const dateKey = formatDateKey(now);
+
+  // Guard rapid refreshes on the same menu within 45 seconds so analytics stay clean
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      const throttleKey = `krd-visit-ts-${menuId}`;
+      const lastRaw = window.sessionStorage.getItem(throttleKey);
+      const lastTs = lastRaw ? Number(lastRaw) : 0;
+      if (Number.isFinite(lastTs) && Date.now() - lastTs < 45_000) {
+        return false;
+      }
+      window.sessionStorage.setItem(throttleKey, String(Date.now()));
+    }
+  } catch {
+    // ignore storage restrictions in private browsing
+  }
+
+  const visitorId = getOrCreateVisitorId();
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const vw = typeof window !== 'undefined' ? window.innerWidth : undefined;
+  const device: VisitorDevice = detectVisitorDevice(ua, vw);
+  const randSuffix = Math.random().toString(36).slice(2, 8);
+  const visitId = `vis_${Date.now().toString(36)}_${randSuffix}`;
+
+  try {
+    await setDoc(doc(db, `menus/${menuId}/visits`, visitId), {
+      menuId,
+      dateKey,
+      device,
+      visitorId,
+      createdAt: serverTimestamp(),
+    });
+    return true;
+  } catch {
+    // Never break the customer menu page if analytics write is offline or blocked
+    return false;
+  }
+}
+
+export async function fetchOwnerMenuVisitsCloud(menuIds: string[]): Promise<MenuVisitEvent[]> {
+  if (menuIds.length === 0) return [];
+  const results = await Promise.all(
+    menuIds.map(async (menuId) => {
+      try {
+        const snap = await getDocs(query(collection(db, `menus/${menuId}/visits`), limit(500)));
+        return snap.docs.map((d) => {
+          const data = d.data();
+          const device: VisitorDevice =
+            data.device === 'tablet' || data.device === 'desktop' ? data.device : 'mobile';
+          return {
+            id: d.id,
+            menuId,
+            dateKey:
+              typeof data.dateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.dateKey)
+                ? data.dateKey
+                : formatDateKey(new Date(toIsoString(data.createdAt))),
+            device,
+            visitorId: typeof data.visitorId === 'string' ? data.visitorId : d.id,
+            createdAt: toIsoString(data.createdAt),
+          } satisfies MenuVisitEvent;
+        });
+      } catch {
+        return [] as MenuVisitEvent[];
+      }
+    })
+  );
+  return results.flat();
+}
+

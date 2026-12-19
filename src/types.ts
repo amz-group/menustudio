@@ -167,8 +167,21 @@ export interface WorkspaceProfile {
   updatedAt: string;
 }
 
+export type VisitorDevice = 'mobile' | 'tablet' | 'desktop';
+
+export interface MenuVisitEvent {
+  id: string;
+  menuId: string;
+  dateKey: string; // YYYY-MM-DD
+  device: VisitorDevice;
+  visitorId: string;
+  createdAt: string;
+}
+
 export interface DailyMetricPoint {
+  dateKey: string;
   dateLabel: string;
   views: number;
   visitors: number;
 }
+

@@ -23,15 +23,15 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { AppLanguage, DigitalMenu } from '../types';
+import type { AppLanguage, DigitalMenu, MenuVisitEvent } from '../types';
+import { computeAnalyticsSummary } from '../utils/analytics';
 import { getDict } from '../utils/i18n';
-import { computeStudioKpis } from '../utils/plans';
-import { DEVICE_BREAKDOWN, PERFORMANCE_SERIES } from '../utils/seedData';
 import { DishVisual } from './DishVisual';
 import { MobileMenuPreview } from './MobileMenuPreview';
 
 interface DashboardViewProps {
   menus: DigitalMenu[];
+  visits: MenuVisitEvent[];
   selectedMenu: DigitalMenu | null;
   language: AppLanguage;
   showWatermark: boolean;
@@ -45,6 +45,7 @@ interface DashboardViewProps {
 
 export function DashboardView({
   menus,
+  visits,
   selectedMenu,
   language,
   showWatermark,
@@ -56,39 +57,48 @@ export function DashboardView({
   onOpenCustomerView,
 }: DashboardViewProps) {
   const dict = getDict(language);
-  const kpis = computeStudioKpis(menus);
+  const analytics = computeAnalyticsSummary(menus, visits, 7, new Date(), language);
   const previewMenu = selectedMenu ?? menus[0] ?? null;
 
-  const chartSeries =
-    kpis.totalViews > 0
-      ? PERFORMANCE_SERIES
-      : PERFORMANCE_SERIES.map((pt) => ({ ...pt, views: 0, visitors: 0 }));
+  const viewsByMenuId = new Map(
+    analytics.menuBreakdown.map((row) => [row.menuId, row.views] as const)
+  );
+
+  const chartSeries = analytics.dailySeries;
+  const pieData = analytics.hasRecordedVisits
+    ? analytics.deviceBreakdown.filter((d) => d.count > 0)
+    : [{ key: 'empty', count: 1, pct: 0, color: '#E8DFD1' }];
 
   const kpiCards = [
     {
       label: dict.kpis.activeMenus,
-      value: kpis.activeMenus.toLocaleString('en-US'),
-      sub: `${kpis.publishedMenus} ${dict.status.published}`,
+      value: analytics.activeMenus.toLocaleString('en-US'),
+      sub: `${analytics.publishedMenus} ${dict.status.published}`,
       icon: Utensils,
     },
     {
       label: dict.kpis.totalProducts,
-      value: kpis.totalProducts.toLocaleString('en-US'),
+      value: analytics.totalProducts.toLocaleString('en-US'),
       sub: '',
       icon: Box,
     },
     {
       label: dict.kpis.totalViews,
-      value: kpis.totalViews.toLocaleString('en-US'),
-      sub: kpis.totalViews > 0 ? '+12%' : '',
-      positive: kpis.totalViews > 0,
+      value: analytics.totalViews.toLocaleString('en-US'),
+      sub:
+        analytics.todayViews > 0
+          ? language === 'ckb'
+            ? `+${analytics.todayViews} ئەمڕۆ`
+            : `+${analytics.todayViews} today`
+          : '',
+      positive: analytics.todayViews > 0,
       icon: Eye,
     },
     {
       label: dict.kpis.uniqueVisitors,
-      value: kpis.uniqueVisitors.toLocaleString('en-US'),
-      sub: kpis.uniqueVisitors > 0 ? '+18%' : '',
-      positive: kpis.uniqueVisitors > 0,
+      value: analytics.uniqueVisitors.toLocaleString('en-US'),
+      sub: '',
+      positive: analytics.uniqueVisitors > 0,
       icon: Users,
     },
   ];
@@ -175,7 +185,7 @@ export function DashboardView({
 
           {/* Charts Row */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-            <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
+            <section className="min-w-0 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-[15.5px] font-semibold text-[#24160F]">
@@ -186,8 +196,8 @@ export function DashboardView({
                   </p>
                 </div>
               </div>
-              <div className="h-[210px] w-full" dir="ltr">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-[210px] w-full min-w-0" dir="ltr">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <AreaChart
                     data={chartSeries}
                     margin={{ top: 10, right: 8, left: -18, bottom: 0 }}
@@ -206,11 +216,16 @@ export function DashboardView({
                       tickLine={false}
                     />
                     <YAxis
+                      allowDecimals={false}
                       tick={{ fontSize: 11, fill: '#7D6A59' }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
+                      formatter={(value: unknown) => [
+                        Number(value ?? 0).toLocaleString('en-US'),
+                        dict.charts.viewsLabel,
+                      ]}
                       contentStyle={{
                         backgroundColor: '#24160F',
                         borderColor: '#B0843B',
@@ -233,23 +248,24 @@ export function DashboardView({
               </div>
             </section>
 
-            <section className="flex flex-col rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-5">
+            <section className="flex min-w-0 flex-col rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-5">
               <h2 className="text-[15.5px] font-semibold text-[#24160F]">
                 {dict.charts.devicesTitle}
               </h2>
               <div className="mt-2 flex flex-1 flex-col items-center justify-center gap-4 sm:flex-row lg:flex-col 2xl:flex-row">
                 <div className="relative h-[156px] w-[156px] shrink-0" dir="ltr">
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                     <PieChart>
                       <Pie
-                        data={DEVICE_BREAKDOWN.map((d) => ({ name: d.key, value: d.pct }))}
-                        dataKey="value"
+                        data={pieData}
+                        dataKey="count"
+                        nameKey="key"
                         innerRadius={50}
                         outerRadius={70}
-                        paddingAngle={2}
+                        paddingAngle={analytics.hasRecordedVisits ? 2 : 0}
                         stroke="none"
                       >
-                        {DEVICE_BREAKDOWN.map((entry) => (
+                        {pieData.map((entry) => (
                           <Cell key={entry.key} fill={entry.color} />
                         ))}
                       </Pie>
@@ -257,7 +273,7 @@ export function DashboardView({
                   </ResponsiveContainer>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                     <span className="font-mono-nums text-[19px] font-bold leading-none text-[#24160F] tabular-nums">
-                      {kpis.totalViews.toLocaleString('en-US')}
+                      {analytics.totalViews.toLocaleString('en-US')}
                     </span>
                     <span className="mt-1 text-[11px] text-[#7D6A59]">
                       {dict.charts.viewsLabel}
@@ -265,7 +281,7 @@ export function DashboardView({
                   </div>
                 </div>
                 <div className="w-full space-y-2 sm:w-auto sm:min-w-[120px] lg:w-full 2xl:w-auto">
-                  {DEVICE_BREAKDOWN.map((d) => {
+                  {analytics.deviceBreakdown.map((d) => {
                     const meta = deviceLabels[d.key];
                     const Icon = meta.icon;
                     return (
@@ -359,7 +375,7 @@ export function DashboardView({
                               </span>
                               <span>·</span>
                               <span>
-                                {(menu.views || 0).toLocaleString('en-US')} {dict.table.views}
+                                {(viewsByMenuId.get(menu.id) ?? menu.views ?? 0).toLocaleString('en-US')} {dict.table.views}
                               </span>
                             </div>
                           </div>
@@ -456,7 +472,7 @@ export function DashboardView({
                               {menu.items.length}
                             </td>
                             <td className="py-3 text-center font-mono-nums text-[#24160F] tabular-nums">
-                              {(menu.views || 0).toLocaleString('en-US')}
+                              {(viewsByMenuId.get(menu.id) ?? menu.views ?? 0).toLocaleString('en-US')}
                             </td>
                             <td className="py-3 text-center">
                               <span
@@ -525,7 +541,7 @@ export function DashboardView({
         </div>
 
         {/* Right Live Mobile Preview Rail */}
-        <aside className="mx-auto w-full max-w-[340px] rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20 xl:max-w-none">
+        <aside className="w-full rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#24160F]">
               <Eye className="h-4 w-4 text-[#A67B35]" />

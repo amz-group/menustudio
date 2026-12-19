@@ -12,6 +12,7 @@ import type {
   AppView,
   DigitalMenu,
   EditorTab,
+  MenuVisitEvent,
   PaidPlanId,
   WorkspaceProfile,
 } from './types';
@@ -31,9 +32,11 @@ import {
   downgradeToFreeCloud,
   fetchActivationKeysCloud,
   fetchOwnerMenusCloud,
+  fetchOwnerMenuVisitsCloud,
   fetchPublishedMenuBySlug,
   formatAuthErrorMessage,
   loadOrCreateProfile,
+  recordMenuVisitCloud,
   redeemActivationKeyCloud,
   revokeActivationKeyCloud,
   saveProfilePreferencesCloud,
@@ -92,6 +95,8 @@ function StudioApp() {
     createEmptyProfile(getStoredLanguage())
   );
   const [menus, setMenus] = useState<DigitalMenu[]>([]);
+  const [menuVisits, setMenuVisits] = useState<MenuVisitEvent[]>([]);
+  const [loadingVisits, setLoadingVisits] = useState(false);
   const [activationKeys, setActivationKeys] = useState<ActivationKeyRecord[]>([]);
   const [workspaceLoading, setWorkspaceLoading] = useState(false);
 
@@ -177,6 +182,7 @@ function StudioApp() {
         setAuthError(null);
       } else {
         setMenus([]);
+        setMenuVisits([]);
         setActivationKeys([]);
         setSelectedMenuId('');
         setActiveView('dashboard');
@@ -186,15 +192,17 @@ function StudioApp() {
     return unsub;
   }, []);
 
-  // Fetch published public menu from Firestore when ?menu=<slug> is present
+  // Fetch published public menu from Firestore when ?menu=<slug> is present & record real visit analytics
   useEffect(() => {
     if (!publicSlug) return;
     let active = true;
     fetchPublishedMenuBySlug(publicSlug)
       .then((found) => {
-        if (active) {
-          setPublicMenu(found);
-          setPublicLoading(false);
+        if (!active) return;
+        setPublicMenu(found);
+        setPublicLoading(false);
+        if (found) {
+          void recordMenuVisitCloud(found.id);
         }
       })
       .catch(() => {
@@ -224,6 +232,16 @@ function StudioApp() {
         setMenus(cloudMenus);
         setSelectedMenuId(cloudMenus[0]?.id ?? '');
 
+        if (cloudMenus.length > 0) {
+          fetchOwnerMenuVisitsCloud(cloudMenus.map((m) => m.id))
+            .then((cloudVisits) => {
+              if (active) setMenuVisits(cloudVisits);
+            })
+            .catch(() => {});
+        } else {
+          setMenuVisits([]);
+        }
+
         if (isStudioAdminEmail(user.email) && user.emailVerified) {
           const cloudKeys = await fetchActivationKeysCloud();
           if (active) setActivationKeys(cloudKeys);
@@ -246,6 +264,22 @@ function StudioApp() {
       active = false;
     };
   }, [authReady, user, showNotice]);
+
+  const handleRefreshVisits = useCallback(async () => {
+    if (!user || menus.length === 0) {
+      setMenuVisits([]);
+      return;
+    }
+    setLoadingVisits(true);
+    try {
+      const cloudVisits = await fetchOwnerMenuVisitsCloud(menus.map((m) => m.id));
+      setMenuVisits(cloudVisits);
+    } catch {
+      // keep existing visits on transient network error
+    } finally {
+      setLoadingVisits(false);
+    }
+  }, [user, menus]);
 
   const selectedMenu = useMemo(
     () => menus.find((m) => m.id === selectedMenuId) ?? menus[0] ?? null,
@@ -428,6 +462,9 @@ function StudioApp() {
       setEditorInitialTab(view);
       setActiveView('editor');
       return;
+    }
+    if (view === 'analytics') {
+      void handleRefreshVisits();
     }
     setActiveView(view);
   };
@@ -633,6 +670,7 @@ function StudioApp() {
       await signOutUser();
       setProfile(createEmptyProfile(language));
       setMenus([]);
+      setMenuVisits([]);
       setActivationKeys([]);
       setSelectedMenuId('');
       setActiveView('dashboard');
@@ -883,6 +921,7 @@ function StudioApp() {
               {activeView === 'dashboard' && (
                 <DashboardView
                   menus={filteredDashboardMenus}
+                  visits={menuVisits}
                   selectedMenu={selectedMenu}
                   language={profile.language}
                   showWatermark={!limits.removeWatermark}
@@ -973,7 +1012,17 @@ function StudioApp() {
               )}
 
               {activeView === 'analytics' && (
-                <AnalyticsView menus={menus} language={profile.language} />
+                <AnalyticsView
+                  menus={menus}
+                  visits={menuVisits}
+                  loadingVisits={loadingVisits}
+                  onRefreshVisits={handleRefreshVisits}
+                  onOpenQr={(id) => {
+                    setSelectedMenuId(id);
+                    setActiveView('qr');
+                  }}
+                  language={profile.language}
+                />
               )}
 
               {activeView === 'profile' && (
@@ -1021,28 +1070,28 @@ function StudioApp() {
         }}
       />
 
-      {/* Fullscreen Customer Menu Preview Modal */}
+      {/* Fullscreen Customer Menu Preview Modal — Edge-to-Edge on Mobile, Phone Frame on Desktop */}
       {previewOverlayMenu && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-[2px] sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-0 backdrop-blur-[2px] sm:p-4"
           onClick={() => setPreviewOverlayMenu(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="relative flex max-h-[92dvh] w-full max-w-[400px] flex-col overflow-hidden rounded-[28px] border-[5px] border-[#261810] bg-[#261810] shadow-2xl"
+            className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#261810] shadow-2xl sm:h-auto sm:max-h-[92dvh] sm:max-w-[430px] sm:rounded-[28px] sm:border-[5px] sm:border-[#261810]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto my-1.5 h-1.5 w-14 shrink-0 rounded-full bg-[#3E2B20]" />
+            <div className="mx-auto my-1.5 hidden h-1.5 w-14 shrink-0 rounded-full bg-[#3E2B20] sm:block" />
             <button
               type="button"
               onClick={() => setPreviewOverlayMenu(null)}
               aria-label={dict.common.close}
-              className="absolute end-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white hover:bg-black/85"
+              className="fixed end-3.5 top-3.5 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white shadow-lg hover:bg-black/90 sm:absolute sm:end-3 sm:top-3 sm:h-9 sm:w-9"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4.5 w-4.5 sm:h-4 sm:w-4" />
             </button>
-            <div className="flex-1 overflow-y-auto rounded-[22px]">
+            <div className="flex-1 overflow-y-auto sm:rounded-[22px]">
               <MobileMenuPreview
                 menu={previewOverlayMenu}
                 frameless

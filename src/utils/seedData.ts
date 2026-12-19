@@ -367,14 +367,14 @@ export const SHOWCASE_TEMPLATES: DigitalMenu[] = [
 ];
 
 export const PERFORMANCE_SERIES: DailyMetricPoint[] = [
-  { dateLabel: 'Nov 18', views: 22, visitors: 8 },
-  { dateLabel: 'Nov 22', views: 48, visitors: 15 },
-  { dateLabel: 'Nov 26', views: 112, visitors: 34 },
-  { dateLabel: 'Nov 30', views: 94, visitors: 28 },
-  { dateLabel: 'Dec 4', views: 168, visitors: 49 },
-  { dateLabel: 'Dec 8', views: 196, visitors: 56 },
-  { dateLabel: 'Dec 12', views: 232, visitors: 67 },
-  { dateLabel: 'Dec 16', views: 284, visitors: 81 },
+  { dateKey: '2026-11-18', dateLabel: 'Nov 18', views: 22, visitors: 8 },
+  { dateKey: '2026-11-22', dateLabel: 'Nov 22', views: 48, visitors: 15 },
+  { dateKey: '2026-11-26', dateLabel: 'Nov 26', views: 112, visitors: 34 },
+  { dateKey: '2026-11-30', dateLabel: 'Nov 30', views: 94, visitors: 28 },
+  { dateKey: '2026-12-04', dateLabel: 'Dec 4', views: 168, visitors: 49 },
+  { dateKey: '2026-12-08', dateLabel: 'Dec 8', views: 196, visitors: 56 },
+  { dateKey: '2026-12-12', dateLabel: 'Dec 12', views: 232, visitors: 67 },
+  { dateKey: '2026-12-16', dateLabel: 'Dec 16', views: 284, visitors: 81 },
 ];
 
 export const DEVICE_BREAKDOWN = [

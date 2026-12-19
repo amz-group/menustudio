@@ -203,6 +203,16 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidMenuVisit(data, menuId) {
+      return data.keys().hasAll(['menuId', 'dateKey', 'device', 'visitorId', 'createdAt'])
+        && data.keys().hasOnly(['menuId', 'dateKey', 'device', 'visitorId', 'createdAt'])
+        && data.menuId is string && data.menuId == menuId && isValidId(data.menuId)
+        && data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.device in ['mobile', 'tablet', 'desktop']
+        && data.visitorId is string && data.visitorId.size() >= 4 && data.visitorId.size() <= 64 && data.visitorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp;
+    }
+
     function isMenuOwner(menuId) {
       return isAuthenticatedAccount()
         && exists(/databases/$(database)/documents/menus/$(menuId))
@@ -365,6 +375,19 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'name', 'description', 'price', 'imagePreset', 'imageUrl', 'available', 'featured', 'sortOrder', 'updatedAt']);
         allow delete: if isValidId(menuId) && isValidId(itemId) && isMenuOwner(menuId);
+      }
+
+      match /visits/{visitId} {
+        allow get: if isValidId(menuId) && isValidId(visitId) && isMenuOwner(menuId);
+        allow list: if isMenuOwner(menuId);
+        allow create: if isValidId(menuId)
+          && isValidId(visitId)
+          && isValidMenuVisit(incoming(), menuId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/menus/$(menuId))
+          && get(/databases/$(database)/documents/menus/$(menuId)).data.status == 'published';
+        allow update: if false;
+        allow delete: if isValidId(menuId) && isValidId(visitId) && isMenuOwner(menuId);
       }
     }
   }
