@@ -54,9 +54,9 @@ export function MenusListView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[24px] font-bold text-[#24160F]">{dict.nav.menus}</h1>
+          <h1 className="text-[22px] font-bold text-[#24160F] sm:text-[24px]">{dict.nav.menus}</h1>
           <p className="mt-0.5 text-[13px] text-[#6C5A4C] tabular-nums">
             {menus.length} / {limits.maxMenus} · {dict.plans[planId]}
           </p>
@@ -65,7 +65,7 @@ export function MenusListView({
         <button
           type="button"
           onClick={onAddMenu}
-          className="btn-brass inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13.5px] font-semibold whitespace-nowrap"
+          className="btn-brass inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13.5px] font-semibold whitespace-nowrap sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           <span>{dict.addMenu}</span>
@@ -74,7 +74,7 @@ export function MenusListView({
 
       {/* Free limit calm alert banner */}
       {atLimit && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#DFC592] bg-[#FBF1DE] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[#DFC592] bg-[#FBF1DE] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <div className="text-[13.5px] font-semibold text-[#5E3E0F]">
               {dict.plans.limitReachedTitle}
@@ -86,7 +86,7 @@ export function MenusListView({
           <button
             type="button"
             onClick={onUpgradePrompt}
-            className="btn-brass shrink-0 rounded-xl px-4 py-2 text-[12.5px] font-semibold whitespace-nowrap"
+            className="btn-brass w-full shrink-0 rounded-xl px-4 py-2 text-[12.5px] font-semibold whitespace-nowrap sm:w-auto"
           >
             {dict.plans.upgradeNow}
           </button>
@@ -94,8 +94,8 @@ export function MenusListView({
       )}
 
       {/* Segmented business type filter */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1 rounded-xl border border-[#E6DCCD] bg-[#F3ECE1] p-1">
+      <div className="no-scrollbar -mx-1 flex max-w-full items-center overflow-x-auto px-1">
+        <div className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#E6DCCD] bg-[#F3ECE1] p-1">
           {filters.map((filter) => {
             const active = typeFilter === filter;
             return (
@@ -103,7 +103,7 @@ export function MenusListView({
                 key={filter}
                 type="button"
                 onClick={() => setTypeFilter(filter)}
-                className={`rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                className={`rounded-lg px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-3.5 ${
                   active
                     ? 'bg-[#FCF9F4] text-[#24160F] shadow-xs'
                     : 'text-[#6C5A4C] hover:text-[#24160F]'
@@ -164,11 +164,11 @@ export function MenusListView({
                     </span>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#ECE2D4] pt-3.5">
+                  <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-[#ECE2D4] pt-3.5">
                     <button
                       type="button"
                       onClick={() => onEditMenu(menu.id)}
-                      className="btn-brass inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold"
+                      className="btn-brass inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       <span>{dict.common.edit}</span>
@@ -177,7 +177,7 @@ export function MenusListView({
                       type="button"
                       onClick={() => onOpenQr(menu.id)}
                       aria-label={`QR ${menu.name}`}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D5C5AD] bg-white text-[#4A382C] hover:bg-[#F3ECE1]"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D5C5AD] bg-white text-[#4A382C] hover:bg-[#F3ECE1]"
                     >
                       <QrCode className="h-4 w-4" />
                     </button>
@@ -185,7 +185,7 @@ export function MenusListView({
                       type="button"
                       onClick={() => onOpenCustomerView(menu)}
                       aria-label={`${dict.common.preview} ${menu.name}`}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D5C5AD] bg-white text-[#4A382C] hover:bg-[#F3ECE1]"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D5C5AD] bg-white text-[#4A382C] hover:bg-[#F3ECE1]"
                     >
                       <Eye className="h-4 w-4" />
                     </button>
@@ -193,7 +193,7 @@ export function MenusListView({
                       type="button"
                       onClick={() => onDuplicateMenu(menu)}
                       aria-label={`${dict.common.duplicate} ${menu.name}`}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D5C5AD] bg-white text-[#4A382C] hover:bg-[#F3ECE1]"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D5C5AD] bg-white text-[#4A382C] hover:bg-[#F3ECE1]"
                     >
                       <Copy className="h-4 w-4" />
                     </button>
@@ -201,7 +201,7 @@ export function MenusListView({
                       type="button"
                       onClick={() => onDeleteMenu(menu.id)}
                       aria-label={`${dict.common.delete} ${menu.name}`}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DCCD] bg-white text-[#8F7C6B] hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E6DCCD] bg-white text-[#8F7C6B] hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

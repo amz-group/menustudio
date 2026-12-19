@@ -184,12 +184,12 @@ export function PlansSettingsView({
                   autoComplete="off"
                   spellCheck={false}
                   maxLength={17}
-                  className="flex-1 rounded-xl border border-[#D4C2A8] bg-white px-4 py-2.5 font-mono text-[14px] font-semibold tracking-wider text-[#24160F] placeholder:font-normal placeholder:tracking-normal placeholder:text-[#A49382] focus:border-[#B0843B] focus:outline-none"
+                  className="min-w-0 w-full flex-1 rounded-xl border border-[#D4C2A8] bg-white px-4 py-2.5 font-mono text-[14px] font-semibold tracking-wider text-[#24160F] placeholder:font-normal placeholder:tracking-normal placeholder:text-[#A49382] focus:border-[#B0843B] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={redeemLoading || !keyInput.trim()}
-                  className="btn-brass inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13px] font-semibold whitespace-nowrap disabled:opacity-55"
+                  className="btn-brass inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13px] font-semibold whitespace-nowrap disabled:opacity-55 sm:w-auto"
                 >
                   <ShieldCheck className="h-4 w-4" />
                   <span>
@@ -438,10 +438,10 @@ export function PlansSettingsView({
                   )}
                 </div>
 
-                <div className="mt-4 flex items-baseline gap-1.5">
+                <div className="mt-4 flex flex-wrap items-baseline gap-1.5">
                   <span
                     dir="ltr"
-                    className="inline-block font-mono-nums text-[28px] font-bold tabular-nums"
+                    className="inline-block font-mono-nums text-[24px] font-bold tabular-nums sm:text-[28px]"
                   >
                     {def.priceMonthlyUsd === 0
                       ? '$0'
@@ -593,7 +593,7 @@ export function PlansSettingsView({
               className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[13.5px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
             />
           </label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block space-y-1.5 text-[12.5px] font-medium text-[#5A483B]">
               <span className="inline-flex items-center gap-1.5">
                 <Globe className="h-3.5 w-3.5" />

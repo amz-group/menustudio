@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   BarChart3,
   Crown,
@@ -40,6 +41,20 @@ export function Sidebar({
   const limits = getPlanLimits(planId);
   const usagePct = getUsagePercent(menuCount, limits.maxMenus);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen, onCloseMobile]);
+
   const navItems: Array<{ id: AppView; label: string; icon: typeof Home }> = [
     { id: 'dashboard', label: dict.nav.dashboard, icon: Home },
     { id: 'menus', label: dict.nav.menus, icon: ScrollText },
@@ -67,54 +82,52 @@ export function Sidebar({
 
   const sidebarContent = (
     <aside
-      className="flex h-full w-[252px] shrink-0 flex-col justify-between bg-[#21130C] px-4 py-5 text-[#EFE3D0]"
+      className="flex h-full w-[260px] max-w-[85vw] shrink-0 flex-col bg-[#21130C] px-4 py-5 text-[#EFE3D0]"
       style={{
         backgroundImage:
           'radial-gradient(circle at 20% 0%, rgba(176,132,59,0.14) 0%, rgba(33,19,12,0) 48%), linear-gradient(180deg, #25150D 0%, #190E08 100%)',
       }}
     >
-      <div>
-        <div className="mb-7 flex items-center justify-between px-1">
-          <BrandMark />
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            aria-label={dict.common.close}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#C8B293] hover:bg-white/10 lg:hidden"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <nav className="space-y-1" aria-label="Main navigation">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive =
-              activeView === item.id || (activeView === 'editor' && item.id === 'menus');
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelect(item.id)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium whitespace-nowrap transition-all ${
-                  isActive
-                    ? 'sidebar-active text-[#FFF9EE]'
-                    : 'text-[#CFC0AA] hover:bg-white/6 hover:text-[#FAF3E6]'
-                }`}
-              >
-                <Icon
-                  className="h-[17px] w-[17px] shrink-0"
-                  strokeWidth={isActive ? 2.1 : 1.75}
-                />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+      <div className="mb-5 flex shrink-0 items-center justify-between gap-2 px-1">
+        <BrandMark size="sm" />
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          aria-label={dict.common.close}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#C8B293] hover:bg-white/10 lg:hidden"
+        >
+          <X className="h-4.5 w-4.5" />
+        </button>
       </div>
 
-      {/* Bottom Plan Status Card (mirrors reference) */}
-      <div className="mt-6 rounded-2xl border border-[#B0843B]/28 bg-[#2A1910]/85 p-3.5">
+      <nav className="no-scrollbar flex-1 space-y-1 overflow-y-auto pe-0.5" aria-label="Main navigation">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            activeView === item.id || (activeView === 'editor' && item.id === 'menus');
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleSelect(item.id)}
+              className={`flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium whitespace-nowrap transition-all ${
+                isActive
+                  ? 'sidebar-active text-[#FFF9EE]'
+                  : 'text-[#CFC0AA] hover:bg-white/6 hover:text-[#FAF3E6]'
+              }`}
+            >
+              <Icon
+                className="h-[17px] w-[17px] shrink-0"
+                strokeWidth={isActive ? 2.1 : 1.75}
+              />
+              <span className="truncate">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Bottom Plan Status Card */}
+      <div className="mt-4 shrink-0 rounded-2xl border border-[#B0843B]/28 bg-[#2A1910]/85 p-3.5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B0843B]/20 text-[#DFB86B]">
             <Crown className="h-4 w-4" />
@@ -154,17 +167,17 @@ export function Sidebar({
   return (
     <>
       {/* Desktop rail */}
-      <div className="hidden lg:flex lg:h-screen lg:sticky lg:top-0">{sidebarContent}</div>
+      <div className="hidden lg:flex lg:h-dvh lg:sticky lg:top-0">{sidebarContent}</div>
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
           <div
             className="fixed inset-0 bg-black/55 backdrop-blur-[1px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-10 h-full">{sidebarContent}</div>
+          <div className="relative z-10 h-dvh">{sidebarContent}</div>
         </div>
       )}
     </>

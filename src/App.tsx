@@ -100,6 +100,7 @@ function StudioApp() {
   const [selectedMenuId, setSelectedMenuId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [previewOverlayMenu, setPreviewOverlayMenu] = useState<DigitalMenu | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
@@ -731,7 +732,7 @@ function StudioApp() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F6F1E9] text-[#24160F]">
+    <div className="flex min-h-dvh w-full overflow-x-clip bg-[#F6F1E9] text-[#24160F]">
       <Sidebar
         activeView={activeView}
         onNavigate={handleNavigate}
@@ -743,66 +744,112 @@ function StudioApp() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[#E6DCCD] bg-[#FAF6F0]/92 px-4 py-3 backdrop-blur-sm sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(true)}
-              aria-label="Open menu navigation"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E6DCCD] bg-white text-[#24160F] lg:hidden"
-            >
-              <MenuIcon className="h-5 w-5" />
-            </button>
+        {/* Clean Responsive Top Bar */}
+        <header className="sticky top-0 z-30 border-b border-[#E6DCCD] bg-[#FAF6F0]/95 backdrop-blur-sm">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                aria-label="Open menu navigation"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E6DCCD] bg-white text-[#24160F] lg:hidden"
+              >
+                <MenuIcon className="h-5 w-5" />
+              </button>
 
-            <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8F7C6B]" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={dict.searchPlaceholder}
+              {/* Compact Brand on Mobile (when Sidebar is collapsed) */}
+              <div className="min-w-0 md:hidden">
+                <BrandMark size="sm" light={false} hideSubtitleOnMobile />
+              </div>
+
+              {/* Inline Search on Tablet/Desktop */}
+              <div className="relative hidden flex-1 max-w-md md:block">
+                <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8F7C6B]" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={dict.searchPlaceholder}
+                  aria-label={dict.searchPlaceholder}
+                  className="w-full rounded-xl border border-[#E6DCCD] bg-white py-2 ps-10 pe-3.5 text-[13px] text-[#24160F] placeholder:text-[#9A8877] focus:border-[#B0843B] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+              {/* Mobile Search Toggle */}
+              <button
+                type="button"
+                onClick={() => setMobileSearchOpen((prev) => !prev)}
                 aria-label={dict.searchPlaceholder}
-                className="w-full rounded-xl border border-[#E6DCCD] bg-white py-2 ps-10 pe-3.5 text-[13px] text-[#24160F] placeholder:text-[#9A8877] focus:border-[#B0843B] focus:outline-none"
+                aria-expanded={mobileSearchOpen}
+                className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors md:hidden ${
+                  mobileSearchOpen || searchQuery
+                    ? 'border-[#B0843B] bg-[#FBF1DE] text-[#805C22]'
+                    : 'border-[#E2D6C5] bg-white text-[#3D2B20] hover:bg-[#F3ECE1]'
+                }`}
+              >
+                <Search className="h-4 w-4" />
+              </button>
+
+              <PWAInstallButton
+                language={profile.language}
+                alwaysShowGuideFallback
+                compactOnMobile
               />
+
+              <button
+                type="button"
+                onClick={handleToggleLanguage}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#E2D6C5] bg-white px-2.5 text-[12px] font-medium text-[#3D2B20] whitespace-nowrap transition-colors hover:bg-[#F3ECE1] sm:h-auto sm:px-3 sm:py-2 sm:text-[12.5px]"
+              >
+                <Globe className="h-3.5 w-3.5 shrink-0 text-[#A67B35]" />
+                <span>{profile.language === 'ckb' ? 'EN' : 'کوردی'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveView('profile')}
+                aria-label={dict.nav.profile}
+                className="inline-flex h-9 items-center gap-2 rounded-xl border border-[#E2D6C5] bg-white px-1.5 text-[12.5px] font-medium text-[#24160F] whitespace-nowrap transition-colors hover:bg-[#F3ECE1] sm:h-auto sm:px-3 sm:py-1.5"
+              >
+                {profile.photoUrl || user.photoURL ? (
+                  <img
+                    src={profile.photoUrl || user.photoURL || ''}
+                    alt={profile.displayName || user.displayName || profile.businessName}
+                    className="h-7 w-7 shrink-0 rounded-full border border-[#DFC592] object-cover"
+                  />
+                ) : (
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3A2417] text-[11px] font-bold text-[#E6C782]">
+                    {(profile.displayName || user.displayName || profile.businessName)
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </span>
+                )}
+                <span className="hidden max-w-[120px] truncate sm:inline">
+                  {profile.displayName || user.displayName || profile.businessName}
+                </span>
+              </button>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
-            <PWAInstallButton language={profile.language} alwaysShowGuideFallback />
-            <button
-              type="button"
-              onClick={handleToggleLanguage}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D6C5] bg-white px-3 py-2 text-[12.5px] font-medium text-[#3D2B20] whitespace-nowrap transition-colors hover:bg-[#F3ECE1]"
-            >
-              <Globe className="h-3.5 w-3.5 text-[#A67B35]" />
-              <span>{profile.language === 'ckb' ? 'English' : 'کوردی'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveView('profile')}
-              aria-label={dict.nav.profile}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E2D6C5] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#24160F] whitespace-nowrap transition-colors hover:bg-[#F3ECE1]"
-            >
-              {profile.photoUrl || user.photoURL ? (
-                <img
-                  src={profile.photoUrl || user.photoURL || ''}
-                  alt={profile.displayName || user.displayName || profile.businessName}
-                  className="h-7 w-7 rounded-full border border-[#DFC592] object-cover"
+          {/* Expandable Mobile Search Strip */}
+          {mobileSearchOpen && (
+            <div className="border-t border-[#ECE2D4] px-3.5 py-2.5 md:hidden">
+              <div className="relative">
+                <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8F7C6B]" />
+                <input
+                  type="search"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={dict.searchPlaceholder}
+                  aria-label={dict.searchPlaceholder}
+                  className="w-full rounded-xl border border-[#D9CBB6] bg-white py-2 ps-10 pe-3.5 text-[14px] text-[#24160F] placeholder:text-[#9A8877] focus:border-[#B0843B] focus:outline-none"
                 />
-              ) : (
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#3A2417] text-[11px] font-bold text-[#E6C782]">
-                  {(profile.displayName || user.displayName || profile.businessName)
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </span>
-              )}
-              <span className="hidden max-w-[120px] truncate sm:inline">
-                {profile.displayName || user.displayName || profile.businessName}
-              </span>
-            </button>
-          </div>
+              </div>
+            </div>
+          )}
         </header>
 
         {/* Quiet inline notice banner */}
@@ -976,19 +1023,29 @@ function StudioApp() {
 
       {/* Fullscreen Customer Menu Preview Modal */}
       {previewOverlayMenu && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]">
-          <div className="relative flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-[30px] border-4 border-[#261810] bg-[#261810] shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-[2px] sm:p-4"
+          onClick={() => setPreviewOverlayMenu(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="relative flex max-h-[92dvh] w-full max-w-[400px] flex-col overflow-hidden rounded-[28px] border-[5px] border-[#261810] bg-[#261810] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto my-1.5 h-1.5 w-14 shrink-0 rounded-full bg-[#3E2B20]" />
             <button
               type="button"
               onClick={() => setPreviewOverlayMenu(null)}
               aria-label={dict.common.close}
-              className="absolute end-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+              className="absolute end-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white hover:bg-black/85"
             >
               <X className="h-4 w-4" />
             </button>
-            <div className="overflow-y-auto rounded-[24px]">
+            <div className="flex-1 overflow-y-auto rounded-[22px]">
               <MobileMenuPreview
                 menu={previewOverlayMenu}
+                frameless
                 showWatermark={!limits.removeWatermark}
               />
             </div>

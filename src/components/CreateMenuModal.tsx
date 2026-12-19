@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, X } from 'lucide-react';
 import type {
   AppLanguage,
@@ -39,6 +39,15 @@ export function CreateMenuModal({
   const [currency, setCurrency] = useState<CurrencyCode>('IQD');
   const [themeId, setThemeId] = useState<MenuThemeId>('classic_luxury');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -109,22 +118,26 @@ export function CreateMenuModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-[2px] sm:p-4"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-menu-title"
-        className="w-full max-w-lg rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5 shadow-2xl sm:p-6"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id="create-menu-title" className="text-[19px] font-bold text-[#24160F]">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 id="create-menu-title" className="text-[18px] font-bold text-[#24160F] sm:text-[19px]">
             {dict.addMenu}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={dict.common.close}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6C5A4C] hover:bg-[#EFE6D8]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#6C5A4C] hover:bg-[#EFE6D8]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -140,7 +153,7 @@ export function CreateMenuModal({
               placeholder={
                 language === 'ckb' ? 'بۆ نموونە: کافی گوڵان' : 'e.g., Gulan Specialty Cafe'
               }
-              className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[13.5px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
+              className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[14px] text-[#24160F] focus:border-[#B0843B] focus:outline-none sm:text-[13.5px]"
             />
           </label>
 
@@ -150,11 +163,11 @@ export function CreateMenuModal({
               type="text"
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[13.5px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
+              className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[14px] text-[#24160F] focus:border-[#B0843B] focus:outline-none sm:text-[13.5px]"
             />
           </label>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block space-y-1.5 text-[12.5px] font-medium text-[#5A483B]">
               <span>{dict.table.type}</span>
               <select

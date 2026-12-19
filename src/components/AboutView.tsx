@@ -106,19 +106,19 @@ export function AboutContent({ language, compact = false }: AboutContentProps) {
     <div className="space-y-6">
       {/* Hero Banner: KRD Menu Studio × KRD GROUP + Creator Credit */}
       <section
-        className="rounded-2xl border border-[#B0843B]/45 bg-[#21130C] p-6 text-[#FAF3E6] shadow-sm sm:p-8"
+        className="rounded-2xl border border-[#B0843B]/45 bg-[#21130C] p-5 text-[#FAF3E6] shadow-sm sm:p-8"
         style={{
           backgroundImage:
             'radial-gradient(circle at 82% 16%, rgba(212,167,84,0.22) 0%, rgba(33,19,12,0) 54%), linear-gradient(135deg, #27160E 0%, #160C07 100%)',
         }}
       >
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           <div className="max-w-2xl space-y-3">
             <BrandMark size={compact ? 'md' : 'lg'} light />
-            <div className="pt-1 text-[12px] font-semibold tracking-wider text-[#DFB86B] uppercase">
+            <div className="pt-1 text-[11.5px] font-semibold tracking-wider text-[#DFB86B] uppercase sm:text-[12px]">
               KRD GROUP · Kurdish Revolution in Development
             </div>
-            <h2 className="font-serif-luxury text-[24px] leading-snug font-bold text-[#FAF0DD] sm:text-[28px]">
+            <h2 className="font-serif-luxury text-[21px] leading-snug font-bold text-[#FAF0DD] sm:text-[28px]">
               {isCkb
                 ? 'گرووپی KRD GROUP بۆ گەشەپێدانی سۆفتوێر و چارەسەری دیجیتاڵ'
                 : 'KRD GROUP — Software & Digital Solutions'}
@@ -204,7 +204,7 @@ export function AboutContent({ language, compact = false }: AboutContentProps) {
             {TEAM_MEMBERS.map((member) => (
               <div
                 key={member.name}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+                className={`flex flex-wrap items-center justify-between gap-2.5 rounded-xl border px-3.5 py-3 ${
                   member.highlight
                     ? 'border-[#C9A462] bg-[#FAF1DF]'
                     : 'border-[#EAE0D1] bg-white'
@@ -343,30 +343,30 @@ export function AboutModal({ open, language, onClose }: AboutModalProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#140B06]/72 p-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#140B06]/72 p-2.5 backdrop-blur-[3px] sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="about-modal-title"
     >
       <div
-        className="relative flex max-h-[90vh] w-full max-w-[920px] flex-col overflow-hidden rounded-[26px] border border-[#B0843B]/45 bg-[#F6F1E9] shadow-2xl"
+        className="relative flex max-h-[92dvh] w-full max-w-[920px] flex-col overflow-hidden rounded-[22px] border border-[#B0843B]/45 bg-[#F6F1E9] shadow-2xl sm:rounded-[26px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCD] bg-[#FAF6F0] px-6 py-4">
-          <h2 id="about-modal-title" className="text-[18px] font-bold text-[#24160F]">
+        <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCD] bg-[#FAF6F0] px-4 py-3.5 sm:px-6 sm:py-4">
+          <h2 id="about-modal-title" className="truncate text-[16.5px] font-bold text-[#24160F] sm:text-[18px]">
             {isCkb ? 'دەربارەی ئێمە — KRD GROUP' : 'About Us — KRD GROUP'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={isCkb ? 'داخستن' : 'Close'}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2D6C5] bg-white text-[#4A372B] hover:bg-[#F3ECE1] hover:text-[#24160F]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E2D6C5] bg-white text-[#4A372B] hover:bg-[#F3ECE1] hover:text-[#24160F]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="overflow-y-auto p-5 sm:p-6">
+        <div className="overflow-y-auto p-4 sm:p-6">
           <AboutContent language={language} compact />
         </div>
       </div>

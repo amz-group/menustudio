@@ -124,14 +124,14 @@ export function QrStudioView({
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[24px] font-bold text-[#24160F]">{dict.qr.title}</h1>
+          <h1 className="text-[22px] font-bold text-[#24160F] sm:text-[24px]">{dict.qr.title}</h1>
           <p className="mt-0.5 text-[13px] text-[#6C5A4C]">{dict.qr.subtitle}</p>
         </div>
         <select
           aria-label={dict.qr.selectMenu}
           value={menu.id}
           onChange={(e) => onSelectMenu(e.target.value)}
-          className="rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3.5 py-2.5 text-[13px] font-medium text-[#24160F]"
+          className="w-full max-w-full rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3.5 py-2.5 text-[13px] font-medium text-[#24160F] sm:w-auto sm:min-w-[200px]"
         >
           {menus.map((m) => (
             <option key={m.id} value={m.id}>
@@ -141,18 +141,18 @@ export function QrStudioView({
         </select>
       </div>
 
-      {/* Main QR card mirroring reference bottom-center */}
-      <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-6">
+      {/* Main QR card */}
+      <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE0D1] pb-4">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <DishVisual
               preset={menu.coverPreset}
               alt={menu.name}
-              className="h-11 w-14 rounded-xl"
+              className="h-11 w-14 shrink-0 rounded-xl"
               iconClassName="h-5 w-5"
             />
-            <div>
-              <div className="text-[15.5px] font-bold text-[#24160F]">{menu.name}</div>
+            <div className="min-w-0">
+              <div className="truncate text-[15.5px] font-bold text-[#24160F]">{menu.name}</div>
               <div className="text-[12px] text-[#7D6A59]">
                 {dict.businessTypes[menu.businessType]} ·{' '}
                 <span
@@ -166,7 +166,7 @@ export function QrStudioView({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-[12px] text-[#6C5A4C]">{dict.qr.qrColor}:</span>
             {QR_COLORS.map((hex) => (
               <button
@@ -174,7 +174,7 @@ export function QrStudioView({
                 type="button"
                 aria-label={`QR color ${hex}`}
                 onClick={() => setQrColor(hex)}
-                className={`h-6 w-6 rounded-full border-2 ${
+                className={`h-7 w-7 rounded-full border-2 ${
                   qrColor === hex ? 'border-[#B0843B] scale-110' : 'border-white shadow-xs'
                 }`}
                 style={{ backgroundColor: hex }}
@@ -183,28 +183,28 @@ export function QrStudioView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px] items-center">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px] items-center">
           {/* Printable QR table card */}
-          <div className="qr-print-area flex flex-col items-center justify-center rounded-2xl border border-[#E6DCCD] bg-white p-8">
-            <div className="relative p-5">
-              {/* Four luxury gold corner brackets matching reference */}
-              <span className="absolute start-0 top-0 h-8 w-8 rounded-ss-xl border-s-[3px] border-t-[3px] border-[#B0843B]" />
-              <span className="absolute end-0 top-0 h-8 w-8 rounded-se-xl border-e-[3px] border-t-[3px] border-[#B0843B]" />
-              <span className="absolute bottom-0 start-0 h-8 w-8 rounded-es-xl border-b-[3px] border-s-[3px] border-[#B0843B]" />
-              <span className="absolute bottom-0 end-0 h-8 w-8 rounded-ee-xl border-b-[3px] border-e-[3px] border-[#B0843B]" />
+          <div className="qr-print-area flex flex-col items-center justify-center rounded-2xl border border-[#E6DCCD] bg-white p-5 sm:p-8">
+            <div className="relative p-4 sm:p-5">
+              {/* Four luxury gold corner brackets */}
+              <span className="absolute start-0 top-0 h-7 w-7 rounded-ss-xl border-s-[3px] border-t-[3px] border-[#B0843B] sm:h-8 sm:w-8" />
+              <span className="absolute end-0 top-0 h-7 w-7 rounded-se-xl border-e-[3px] border-t-[3px] border-[#B0843B] sm:h-8 sm:w-8" />
+              <span className="absolute bottom-0 start-0 h-7 w-7 rounded-es-xl border-b-[3px] border-s-[3px] border-[#B0843B] sm:h-8 sm:w-8" />
+              <span className="absolute bottom-0 end-0 h-7 w-7 rounded-ee-xl border-b-[3px] border-e-[3px] border-[#B0843B] sm:h-8 sm:w-8" />
               {pngUrl ? (
-                <div className="relative h-52 w-52">
+                <div className="relative h-44 w-44 sm:h-52 sm:w-52">
                   <img
                     src={pngUrl}
                     alt={`QR Code for ${menu.name}`}
-                    className="h-52 w-52 rounded-lg"
+                    className="h-full w-full rounded-lg"
                   />
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <div
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#B0843B] bg-[#FCF9F4] shadow-sm"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#B0843B] bg-[#FCF9F4] shadow-sm sm:h-11 sm:w-11"
                       aria-hidden="true"
                     >
-                      <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none">
+                      <svg viewBox="0 0 32 32" className="h-5 w-5 sm:h-6 sm:w-6" fill="none">
                         <path
                           d="M7 22h18M9 22a7 7 0 0 1 14 0"
                           stroke="#8C6322"
@@ -218,13 +218,13 @@ export function QrStudioView({
                   </div>
                 </div>
               ) : (
-                <div className="flex h-52 w-52 items-center justify-center text-xs text-[#8F7C6B]">
+                <div className="flex h-44 w-44 items-center justify-center text-xs text-[#8F7C6B] sm:h-52 sm:w-52">
                   ...
                 </div>
               )}
             </div>
             <div className="mt-4 text-center">
-              <div className="font-serif-luxury text-[17px] font-bold text-[#24160F]">
+              <div className="font-serif-luxury text-[16px] font-bold text-[#24160F] sm:text-[17px]">
                 {menu.name}
               </div>
               <div className="mt-0.5 text-[12px] text-[#7D6A59]">{dict.qr.scanPrompt}</div>

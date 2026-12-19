@@ -317,7 +317,7 @@ export function MenuEditorView({
     <div className="space-y-5">
       {/* Editor Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onBack}
@@ -327,15 +327,17 @@ export function MenuEditorView({
             <BackIcon className="h-4 w-4" />
           </button>
           <div className="min-w-0">
-            <h1 className="truncate text-[21px] font-bold text-[#24160F]">{menu.name}</h1>
-            <div className="text-[12px] text-[#7D6A59] tabular-nums">
+            <h1 className="truncate text-[19px] font-bold text-[#24160F] sm:text-[21px]">
+              {menu.name}
+            </h1>
+            <div className="truncate text-[12px] text-[#7D6A59] tabular-nums">
               {dict.businessTypes[menu.businessType]} · {menu.categories.length}/{limits.maxCategoriesPerMenu}{' '}
               {dict.nav.categories} · {menu.items.length}/{limits.maxItemsPerMenu} {dict.table.items}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {savedBanner && (
             <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#2C6B46]">
               <Check className="h-4 w-4" />
@@ -345,7 +347,7 @@ export function MenuEditorView({
           <button
             type="button"
             onClick={() => onOpenCustomerView(menu)}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#D5C5AD] bg-[#FCF9F4] px-4 py-2 text-[13px] font-medium text-[#24160F] hover:bg-[#F3ECE1]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#D5C5AD] bg-[#FCF9F4] px-4 py-2 text-[13px] font-medium text-[#24160F] hover:bg-[#F3ECE1] sm:w-auto"
           >
             <Eye className="h-4 w-4" />
             <span>{dict.common.preview}</span>
@@ -353,8 +355,8 @@ export function MenuEditorView({
         </div>
       </div>
 
-      {/* 5-tab bar matching reference */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#E6DCCD]">
+      {/* 5-tab bar */}
+      <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto border-b border-[#E6DCCD] px-1">
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -362,7 +364,7 @@ export function MenuEditorView({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`relative shrink-0 whitespace-nowrap px-4 py-3 text-[13.5px] font-medium transition-colors ${
+              className={`relative shrink-0 whitespace-nowrap px-3.5 py-3 text-[13px] font-medium transition-colors sm:px-4 sm:text-[13.5px] ${
                 active ? 'text-[#24160F]' : 'text-[#7D6A59] hover:text-[#24160F]'
               }`}
             >
@@ -377,7 +379,7 @@ export function MenuEditorView({
 
       {/* Content + Live Mobile Preview split */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_300px] items-start">
-        <div className="min-w-0 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
+        <div className="min-w-0 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-5">
           {activeTab === 'info' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -526,23 +528,23 @@ export function MenuEditorView({
                 {menu.categories.length === 0 ? (
                   <p className="text-[12px] text-[#8F7C6B]">{dict.editor.emptyCategories}</p>
                 ) : (
-                  <div className="space-y-1">
+                  <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:space-y-1 md:overflow-visible md:pb-0">
                     {menu.categories.map((cat) => {
                       const count = menu.items.filter((i) => i.categoryId === cat.id).length;
                       const active = activeCategoryId === cat.id;
                       return (
                         <div
                           key={cat.id}
-                          className={`group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px] transition-colors ${
+                          className={`group flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px] transition-colors md:shrink ${
                             active
                               ? 'bg-[#F0E4D0] font-semibold text-[#24160F]'
-                              : 'text-[#5E4B3C] hover:bg-[#F5EFE6]'
+                              : 'bg-white text-[#5E4B3C] hover:bg-[#F5EFE6] md:bg-transparent'
                           }`}
                         >
                           <button
                             type="button"
                             onClick={() => setSelectedCatId(cat.id)}
-                            className="flex min-w-0 flex-1 items-center justify-between gap-2 text-start"
+                            className="flex min-w-0 flex-1 items-center justify-between gap-2 text-start whitespace-nowrap md:whitespace-normal"
                           >
                             <span className="truncate">{cat.name}</span>
                             <span className="font-mono-nums text-[11.5px] text-[#8F7C6B] tabular-nums">
@@ -553,7 +555,7 @@ export function MenuEditorView({
                             type="button"
                             onClick={() => handleDeleteCategory(cat.id)}
                             aria-label={`${dict.common.delete} ${cat.name}`}
-                            className="text-[#9E8B7A] opacity-70 hover:text-red-700 hover:opacity-100"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#9E8B7A] opacity-80 hover:bg-red-50 hover:text-red-700 hover:opacity-100"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -750,38 +752,40 @@ export function MenuEditorView({
                     {categoryItems.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-center gap-3 rounded-2xl border border-[#E8DFD1] bg-white p-2.5"
+                        className="flex flex-col gap-2.5 rounded-2xl border border-[#E8DFD1] bg-white p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-2.5"
                       >
-                        <DishVisual
-                          preset={item.imagePreset}
-                          imageUrl={item.imageUrl}
-                          alt={item.name}
-                          className="h-14 w-16 shrink-0 rounded-xl"
-                          iconClassName="h-5 w-5"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate text-[13.5px] font-semibold text-[#24160F]">
-                              {item.name}
-                            </span>
-                            {item.featured && (
-                              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B0843B]" />
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <DishVisual
+                            preset={item.imagePreset}
+                            imageUrl={item.imageUrl}
+                            alt={item.name}
+                            className="h-14 w-16 shrink-0 rounded-xl"
+                            iconClassName="h-5 w-5"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-[13.5px] font-semibold text-[#24160F]">
+                                {item.name}
+                              </span>
+                              {item.featured && (
+                                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B0843B]" />
+                              )}
+                            </div>
+                            {item.description && (
+                              <p className="truncate text-[12px] text-[#7D6A59]">
+                                {item.description}
+                              </p>
                             )}
-                          </div>
-                          {item.description && (
-                            <p className="truncate text-[12px] text-[#7D6A59]">
-                              {item.description}
-                            </p>
-                          )}
-                          <div
-                            dir="ltr"
-                            className="mt-0.5 inline-block font-mono-nums text-[12.5px] font-semibold text-[#9B6F29] tabular-nums"
-                          >
-                            {formatPrice(item.price, menu.currency)}
+                            <div
+                              dir="ltr"
+                              className="mt-0.5 inline-block font-mono-nums text-[12.5px] font-semibold text-[#9B6F29] tabular-nums"
+                            >
+                              {formatPrice(item.price, menu.currency)}
+                            </div>
                           </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#F1E9DC] pt-2 sm:justify-end sm:border-t-0 sm:pt-0">
                           <button
                             type="button"
                             role="switch"
@@ -798,22 +802,24 @@ export function MenuEditorView({
                               }`}
                             />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => openEditItemForm(item)}
-                            aria-label={`${dict.common.edit} ${item.name}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6C5A4C] hover:bg-[#F3ECE1]"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteItem(item.id)}
-                            aria-label={`${dict.common.delete} ${item.name}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8F7C6B] hover:bg-red-50 hover:text-red-700"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openEditItemForm(item)}
+                              aria-label={`${dict.common.edit} ${item.name}`}
+                              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6C5A4C] hover:bg-[#F3ECE1]"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteItem(item.id)}
+                              aria-label={`${dict.common.delete} ${item.name}`}
+                              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#8F7C6B] hover:bg-red-50 hover:text-red-700"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -1027,7 +1033,7 @@ export function MenuEditorView({
               </div>
               <div className="rounded-2xl border border-[#E6DCCD] bg-white p-4 text-[12.5px] text-[#6C5A4C]">
                 <div className="font-medium text-[#24160F]">{dict.editor.slug}</div>
-                <div className="mt-1 font-mono-nums text-[#8B6324]" dir="ltr">
+                <div className="mt-1 break-all font-mono-nums text-[#8B6324]" dir="ltr">
                   {typeof window !== 'undefined'
                     ? `${window.location.origin}/?menu=${menu.slug}`
                     : `/?menu=${menu.slug}`}
@@ -1038,7 +1044,7 @@ export function MenuEditorView({
         </div>
 
         {/* Live mobile mockup */}
-        <aside className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-5">
+        <aside className="mx-auto w-full max-w-[340px] rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20 xl:max-w-none">
           <div className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-[#24160F]">
             <Eye className="h-4 w-4 text-[#A67B35]" />
             <span>{dict.livePreview}</span>

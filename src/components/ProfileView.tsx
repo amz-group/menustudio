@@ -258,7 +258,7 @@ export function ProfileView({
 
       {/* Hero Identity Card */}
       <section
-        className="rounded-2xl border border-[#B0843B]/45 bg-[#21130C] p-6 text-[#FAF3E6] shadow-sm"
+        className="rounded-2xl border border-[#B0843B]/45 bg-[#21130C] p-5 text-[#FAF3E6] shadow-sm sm:p-6"
         style={{
           backgroundImage:
             'radial-gradient(circle at 85% 15%, rgba(212,167,84,0.18) 0%, rgba(33,19,12,0) 52%), linear-gradient(135deg, #26160E 0%, #190E08 100%)',
@@ -267,7 +267,7 @@ export function ProfileView({
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             {/* Avatar */}
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-[#DFB86B]/60 bg-[#352014] shadow-md">
+            <div className="relative h-18 w-18 shrink-0 overflow-hidden rounded-2xl border-2 border-[#DFB86B]/60 bg-[#352014] shadow-md sm:h-20 sm:w-20">
               {effectiveAvatar ? (
                 <img
                   src={effectiveAvatar}
@@ -276,7 +276,7 @@ export function ProfileView({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center font-serif-luxury text-[24px] font-bold text-[#E9C87F]">
+                <div className="flex h-full w-full items-center justify-center font-serif-luxury text-[22px] font-bold text-[#E9C87F] sm:text-[24px]">
                   {getInitials(headerName)}
                 </div>
               )}
@@ -285,7 +285,7 @@ export function ProfileView({
             {/* Identity Metadata */}
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="truncate font-serif-luxury text-[22px] font-bold text-[#FAF0DD]">
+                <h2 className="truncate font-serif-luxury text-[20px] font-bold text-[#FAF0DD] sm:text-[22px]">
                   {headerName}
                 </h2>
                 <span className="inline-flex items-center gap-1 rounded-md border border-[#DFB86B]/40 bg-[#B0843B]/20 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#F1D392]">
@@ -297,19 +297,22 @@ export function ProfileView({
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#D3C1AA]">
                 {profile.businessName && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Building2 className="h-3.5 w-3.5 text-[#DFB86B]" />
+                    <Building2 className="h-3.5 w-3.5 shrink-0 text-[#DFB86B]" />
                     <span>{profile.businessName}</span>
                   </span>
                 )}
                 {profile.city && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#DFB86B]" />
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#DFB86B]" />
                     <span>{profile.city}</span>
                   </span>
                 )}
                 {user?.email && (
-                  <span dir="ltr" className="inline-flex items-center gap-1.5 font-mono text-[12px]">
-                    <Mail className="h-3.5 w-3.5 text-[#DFB86B]" />
+                  <span
+                    dir="ltr"
+                    className="inline-flex max-w-full items-center gap-1.5 break-all font-mono text-[12px]"
+                  >
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-[#DFB86B]" />
                     <span>{user.email}</span>
                   </span>
                 )}
@@ -409,15 +412,17 @@ export function ProfileView({
           return (
             <div
               key={stat.label}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4"
+              className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-3.5 sm:gap-3 sm:p-4"
             >
               <div className="min-w-0">
-                <div className="truncate text-[12px] text-[#7D6A59]">{stat.label}</div>
-                <div className="mt-1 font-mono-nums text-[18px] font-bold text-[#24160F] tabular-nums">
+                <div className="truncate text-[11.5px] text-[#7D6A59] sm:text-[12px]">
+                  {stat.label}
+                </div>
+                <div className="mt-1 truncate font-mono-nums text-[15px] font-bold text-[#24160F] tabular-nums sm:text-[18px]">
                   {stat.value}
                 </div>
               </div>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3ECE1] text-[#9A6F2B]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3ECE1] text-[#9A6F2B] sm:h-10 sm:w-10">
                 <Icon className="h-4 w-4" />
               </div>
             </div>
@@ -601,7 +606,7 @@ export function ProfileView({
           <div className="flex justify-end border-t border-[#EDE4D7] pt-4">
             <button
               type="submit"
-              className="btn-brass inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-[13.5px] font-semibold"
+              className="btn-brass inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13.5px] font-semibold sm:w-auto"
             >
               <Save className="h-4 w-4" />
               <span>{isCkb ? 'پاشەکەوتکردنی پڕۆفایل' : 'Save Profile Changes'}</span>

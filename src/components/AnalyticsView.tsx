@@ -42,35 +42,35 @@ export function AnalyticsView({ menus, language }: AnalyticsViewProps) {
         <p className="mt-0.5 text-[13px] text-[#6C5A4C]">{dict.charts.performanceSubtitle}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
-        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4">
-          <div className="text-[12px] text-[#7D6A59]">{dict.kpis.totalViews}</div>
-          <div className="mt-1 font-mono-nums text-[24px] font-bold text-[#24160F] tabular-nums">
+      <div className="grid grid-cols-2 gap-3 sm:gap-3.5 md:grid-cols-4">
+        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-3.5 sm:p-4">
+          <div className="truncate text-[12px] text-[#7D6A59]">{dict.kpis.totalViews}</div>
+          <div className="mt-1 font-mono-nums text-[20px] font-bold text-[#24160F] tabular-nums sm:text-[24px]">
             {kpis.totalViews.toLocaleString('en-US')}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4">
-          <div className="text-[12px] text-[#7D6A59]">{dict.kpis.uniqueVisitors}</div>
-          <div className="mt-1 font-mono-nums text-[24px] font-bold text-[#24160F] tabular-nums">
+        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-3.5 sm:p-4">
+          <div className="truncate text-[12px] text-[#7D6A59]">{dict.kpis.uniqueVisitors}</div>
+          <div className="mt-1 font-mono-nums text-[20px] font-bold text-[#24160F] tabular-nums sm:text-[24px]">
             {kpis.uniqueVisitors.toLocaleString('en-US')}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4">
-          <div className="text-[12px] text-[#7D6A59]">{dict.kpis.activeMenus}</div>
-          <div className="mt-1 font-mono-nums text-[24px] font-bold text-[#24160F] tabular-nums">
+        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-3.5 sm:p-4">
+          <div className="truncate text-[12px] text-[#7D6A59]">{dict.kpis.activeMenus}</div>
+          <div className="mt-1 font-mono-nums text-[20px] font-bold text-[#24160F] tabular-nums sm:text-[24px]">
             {kpis.activeMenus}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4">
-          <div className="text-[12px] text-[#7D6A59]">{dict.kpis.totalProducts}</div>
-          <div className="mt-1 font-mono-nums text-[24px] font-bold text-[#24160F] tabular-nums">
+        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-3.5 sm:p-4">
+          <div className="truncate text-[12px] text-[#7D6A59]">{dict.kpis.totalProducts}</div>
+          <div className="mt-1 font-mono-nums text-[20px] font-bold text-[#24160F] tabular-nums sm:text-[24px]">
             {kpis.totalProducts}
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
+        <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-5">
           <h2 className="mb-3 text-[15.5px] font-semibold text-[#24160F]">
             {dict.charts.performanceTitle}
           </h2>
@@ -96,19 +96,19 @@ export function AnalyticsView({ menus, language }: AnalyticsViewProps) {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
+        <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-5">
           <h2 className="mb-3 text-[15.5px] font-semibold text-[#24160F]">
             {dict.charts.devicesTitle}
           </h2>
-          <div className="flex h-[240px] items-center justify-center gap-6" dir="ltr">
-            <div className="h-[190px] w-[190px]">
+          <div className="flex min-h-[240px] flex-col items-center justify-center gap-5 sm:flex-row sm:gap-6" dir="ltr">
+            <div className="h-[172px] w-[172px] shrink-0 sm:h-[190px] sm:w-[190px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={DEVICE_BREAKDOWN.map((d) => ({ name: d.key, value: d.pct }))}
                     dataKey="value"
-                    innerRadius={58}
-                    outerRadius={84}
+                    innerRadius={54}
+                    outerRadius={78}
                     paddingAngle={2}
                     stroke="none"
                   >
@@ -119,11 +119,11 @@ export function AnalyticsView({ menus, language }: AnalyticsViewProps) {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="space-y-3 text-[13px]">
+            <div className="w-full max-w-[220px] space-y-2.5 text-[13px] sm:w-auto sm:min-w-[140px]">
               {DEVICE_BREAKDOWN.map((d) => (
                 <div key={d.key} className="flex items-center justify-between gap-5">
                   <span className="flex items-center gap-2 text-[#5B493B]">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: d.color }} />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.color }} />
                     <span>
                       {d.key === 'mobile'
                         ? dict.charts.mobile

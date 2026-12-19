@@ -27,6 +27,7 @@ interface MobileMenuPreviewProps {
   menu: DigitalMenu;
   compact?: boolean;
   fullPage?: boolean;
+  frameless?: boolean;
   showWatermark?: boolean;
 }
 
@@ -43,6 +44,7 @@ export function MobileMenuPreview({
   menu,
   compact = false,
   fullPage = false,
+  frameless = false,
   showWatermark = true,
 }: MobileMenuPreviewProps) {
   const [selectedCatId, setSelectedCatId] = useState<string>('all');
@@ -259,7 +261,7 @@ export function MobileMenuPreview({
 
       {/* Category tabs */}
       <div
-        className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b px-3 py-2.5"
+        className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto border-b px-3 py-2.5"
         style={{ borderColor: theme.border, backgroundColor: surfaceBg }}
       >
         <button
@@ -519,7 +521,7 @@ export function MobileMenuPreview({
   if (fullPage) {
     return (
       <div
-        className="min-h-screen"
+        className="min-h-dvh"
         style={{ backgroundColor: theme.isDark ? '#0B0908' : '#EDE5D8' }}
       >
         {phoneContent}
@@ -527,10 +529,14 @@ export function MobileMenuPreview({
     );
   }
 
+  if (frameless) {
+    return <div className="w-full">{phoneContent}</div>;
+  }
+
   return (
     <div
-      className={`mx-auto rounded-[28px] border-[5px] border-[#261810] bg-[#261810] shadow-[0_14px_30px_rgba(33,19,12,0.16)] ${
-        compact ? 'w-[244px]' : 'w-[264px]'
+      className={`mx-auto w-full rounded-[28px] border-[5px] border-[#261810] bg-[#261810] shadow-[0_14px_30px_rgba(33,19,12,0.16)] ${
+        compact ? 'max-w-[244px]' : 'max-w-[264px]'
       }`}
     >
       <div className="mx-auto my-1 h-1.5 w-14 rounded-full bg-[#3E2B20]" />

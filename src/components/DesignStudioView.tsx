@@ -168,15 +168,15 @@ export function DesignStudioView({
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[24px] font-bold text-[#24160F]">{dict.design.title}</h1>
+          <h1 className="text-[22px] font-bold text-[#24160F] sm:text-[24px]">{dict.design.title}</h1>
           <p className="mt-0.5 text-[13px] text-[#6C5A4C]">{dict.design.subtitle}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
             aria-label={dict.qr.selectMenu}
             value={menu.id}
             onChange={(e) => onSelectMenu(e.target.value)}
-            className="rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3.5 py-2.5 text-[13px] font-medium text-[#24160F]"
+            className="w-full max-w-full rounded-xl border border-[#D9CBB6] bg-[#FCF9F4] px-3.5 py-2.5 text-[13px] font-medium text-[#24160F] sm:w-auto sm:min-w-[180px]"
           >
             {menus.map((m) => (
               <option key={m.id} value={m.id}>
@@ -187,7 +187,7 @@ export function DesignStudioView({
           <button
             type="button"
             onClick={handleResetAllDesign}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[12.5px] font-medium text-[#5A483B] whitespace-nowrap hover:bg-[#F3ECE1]"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[12.5px] font-medium text-[#5A483B] whitespace-nowrap hover:bg-[#F3ECE1] sm:w-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{dict.design.resetAllDesign}</span>
@@ -196,7 +196,7 @@ export function DesignStudioView({
       </div>
 
       {/* 3 Sub-tabs */}
-      <div className="flex items-center gap-1 border-b border-[#E6DCCD]">
+      <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto border-b border-[#E6DCCD] px-1">
         {(['themes', 'customize', 'branding'] as const).map((tab) => {
           const active = subTab === tab;
           const label =
@@ -210,7 +210,7 @@ export function DesignStudioView({
               key={tab}
               type="button"
               onClick={() => setSubTab(tab)}
-              className={`relative whitespace-nowrap px-4 py-3 text-[13.5px] font-medium transition-colors ${
+              className={`relative shrink-0 whitespace-nowrap px-3.5 py-3 text-[13px] font-medium transition-colors sm:px-4 sm:text-[13.5px] ${
                 active ? 'text-[#24160F]' : 'text-[#7D6A59] hover:text-[#24160F]'
               }`}
             >
@@ -224,7 +224,7 @@ export function DesignStudioView({
       </div>
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5">
+        <div className="min-w-0 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-5">
           {subTab === 'themes' && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {THEME_LIST.map((theme) => {
@@ -668,7 +668,7 @@ export function DesignStudioView({
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {CANVAS_SWATCHES.map((hex) => (
                         <button
                           key={hex}
@@ -702,7 +702,7 @@ export function DesignStudioView({
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {HEADER_SWATCHES.map((hex) => (
                         <button
                           key={hex}
@@ -795,7 +795,7 @@ export function DesignStudioView({
           )}
         </div>
 
-        <aside className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-5">
+        <aside className="mx-auto w-full max-w-[340px] rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20 xl:max-w-none">
           <MobileMenuPreview
             menu={menu}
             compact

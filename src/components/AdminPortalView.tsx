@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Ban,
   CheckCircle2,
   Copy,
@@ -83,6 +84,7 @@ export function AdminPortalView({
 }: AdminPortalViewProps) {
   const dict = getDict(language);
   const isKurdish = language === 'ckb';
+  const BackIcon = isKurdish ? ArrowRight : ArrowLeft;
 
   const [adminEmailInput, setAdminEmailInput] = useState('');
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
@@ -162,7 +164,7 @@ export function AdminPortalView({
   // Loading auth state
   if (!authReady) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#180E09] p-6 text-[#FAF3E6]">
+      <div className="flex min-h-dvh w-full flex-col items-center justify-center overflow-x-clip bg-[#180E09] p-6 text-[#FAF3E6]">
         <BrandMark size="lg" light />
         <p className="mt-4 text-[13px] text-[#C8B293]">
           {isKurdish ? 'پشکنینی مۆڵەتی بەڕێوەبەر...' : 'Verifying administrator session...'}
@@ -175,31 +177,31 @@ export function AdminPortalView({
   if (!isSignedIn) {
     return (
       <div
-        className="flex min-h-screen flex-col items-center justify-center bg-[#180E09] p-5 text-[#FAF3E6]"
+        className="flex min-h-dvh w-full flex-col items-center justify-center overflow-x-clip bg-[#180E09] p-4 sm:p-5 text-[#FAF3E6]"
         style={{
           backgroundImage:
             'radial-gradient(circle at 50% 18%, rgba(176,132,59,0.2) 0%, rgba(24,14,9,0) 56%)',
         }}
       >
-        <div className="w-full max-w-md rounded-3xl border border-[#B0843B]/35 bg-[#22140D] p-7 shadow-2xl">
-          <div className="flex items-center justify-between gap-3">
-            <BrandMark size="md" light />
+        <div className="w-full max-w-md rounded-2xl border border-[#B0843B]/35 bg-[#22140D] p-5 shadow-2xl sm:rounded-3xl sm:p-7">
+          <div className="flex items-center justify-between gap-2.5">
+            <BrandMark size="sm" light hideSubtitleOnMobile />
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-medium text-[#E5D3B3] hover:bg-white/10"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 text-[12px] font-medium text-[#E5D3B3] hover:bg-white/10"
             >
               <Globe className="h-3.5 w-3.5 text-[#DFB86B]" />
-              <span>{isKurdish ? 'English' : 'کوردی'}</span>
+              <span>{isKurdish ? 'EN' : 'کوردی'}</span>
             </button>
           </div>
 
-          <div className="mt-7 border-t border-white/10 pt-6">
+          <div className="mt-6 border-t border-white/10 pt-5 sm:mt-7 sm:pt-6">
             <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#DFB86B]">
               <Lock className="h-3.5 w-3.5" />
               <span>{isKurdish ? 'پەڕەی تایبەتی بەڕێوەبەر' : 'Private Studio Admin Console'}</span>
             </div>
-            <h1 className="mt-2 font-serif-luxury text-[24px] font-bold text-[#FAF3E6]">
+            <h1 className="mt-2 font-serif-luxury text-[22px] font-bold text-[#FAF3E6] sm:text-[24px]">
               {isKurdish ? 'چوونەژوورەوەی ئەدمین' : 'Administrator Sign-In'}
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-[#C8B293]">
@@ -289,9 +291,9 @@ export function AdminPortalView({
 
             <a
               href="/"
-              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/4 py-2.5 text-[12.5px] font-medium text-[#D8C5A8] hover:bg-white/8"
+              className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/4 py-2.5 text-[12.5px] font-medium text-[#D8C5A8] hover:bg-white/8"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <BackIcon className="h-3.5 w-3.5" />
               <span>{isKurdish ? 'گەڕانەوە بۆ ویبسایتی سەرەکی' : 'Return to Main Website'}</span>
             </a>
           </div>
@@ -303,21 +305,21 @@ export function AdminPortalView({
   // Gate 2: Signed in, but NOT the authorized admin account
   if (!isAdmin) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#180E09] p-5 text-[#FAF3E6]">
-        <div className="w-full max-w-md rounded-3xl border border-[#A43B31]/50 bg-[#22140D] p-7 shadow-2xl">
-          <div className="flex items-center justify-between gap-3">
-            <BrandMark size="md" light />
+      <div className="flex min-h-dvh w-full flex-col items-center justify-center overflow-x-clip bg-[#180E09] p-4 sm:p-5 text-[#FAF3E6]">
+        <div className="w-full max-w-md rounded-2xl border border-[#A43B31]/50 bg-[#22140D] p-5 shadow-2xl sm:rounded-3xl sm:p-7">
+          <div className="flex items-center justify-between gap-2.5">
+            <BrandMark size="sm" light hideSubtitleOnMobile />
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-medium text-[#E5D3B3] hover:bg-white/10"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 text-[12px] font-medium text-[#E5D3B3] hover:bg-white/10"
             >
               <Globe className="h-3.5 w-3.5 text-[#DFB86B]" />
-              <span>{isKurdish ? 'English' : 'کوردی'}</span>
+              <span>{isKurdish ? 'EN' : 'کوردی'}</span>
             </button>
           </div>
 
-          <div className="mt-7 border-t border-white/10 pt-6">
+          <div className="mt-6 border-t border-white/10 pt-5 sm:mt-7 sm:pt-6">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A43B31]/20 text-[#F28C82]">
               <ShieldAlert className="h-5 w-5" />
             </div>
@@ -411,9 +413,9 @@ export function AdminPortalView({
               </button>
               <a
                 href="/"
-                className="btn-brass inline-flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold"
+                className="btn-brass inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <BackIcon className="h-4 w-4" />
                 <span>{isKurdish ? 'ویبسایتی سەرەکی' : 'Main Website'}</span>
               </a>
             </div>
@@ -425,24 +427,24 @@ export function AdminPortalView({
 
   // Authorized Admin Console
   return (
-    <div className="min-h-screen bg-[#F6F1E9] text-[#24160F]">
+    <div className="min-h-dvh w-full overflow-x-clip bg-[#F6F1E9] text-[#24160F]">
       {/* Standalone Dark Luxury Admin Topbar */}
-      <header className="sticky top-0 z-30 border-b border-[#B0843B]/25 bg-[#21130C] px-4 py-3.5 text-[#FAF3E6] sm:px-6">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            <BrandMark size="sm" light />
+      <header className="sticky top-0 z-30 border-b border-[#B0843B]/25 bg-[#21130C] px-3 py-3 text-[#FAF3E6] sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <BrandMark size="sm" light hideSubtitleOnMobile />
             <span className="hidden h-6 w-px bg-white/15 sm:inline-block" />
-            <div className="hidden sm:flex items-center gap-1.5 text-[12.5px] font-semibold text-[#DFB86B]">
-              <ShieldCheck className="h-4 w-4" />
-              <span>{isKurdish ? 'پانێڵی ئەدمین' : 'Admin Console'}</span>
+            <div className="hidden items-center gap-1.5 text-[12.5px] font-semibold text-[#DFB86B] sm:flex">
+              <ShieldCheck className="h-4 w-4 shrink-0" />
+              <span className="whitespace-nowrap">{isKurdish ? 'پانێڵی ئەدمین' : 'Admin Console'}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {userEmail && (
               <span
                 dir="ltr"
-                className="hidden rounded-xl border border-white/12 bg-white/5 px-3 py-1.5 font-mono text-[11.5px] text-[#E5D3B3] md:inline-block"
+                className="hidden max-w-[210px] truncate rounded-xl border border-white/12 bg-white/5 px-3 py-1.5 font-mono text-[11.5px] text-[#E5D3B3] lg:inline-block"
               >
                 {userEmail}
               </span>
@@ -451,7 +453,8 @@ export function AdminPortalView({
               type="button"
               onClick={() => void onRefreshKeys()}
               disabled={loadingKeys}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-medium text-[#FAF0DD] hover:bg-white/10 disabled:opacity-50"
+              aria-label={isKurdish ? 'نوێکردنەوە' : 'Refresh'}
+              className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 text-[12px] font-medium text-[#FAF0DD] hover:bg-white/10 disabled:opacity-50 sm:w-auto sm:px-3"
             >
               <RefreshCw className={`h-3.5 w-3.5 text-[#DFB86B] ${loadingKeys ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">{isKurdish ? 'نوێکردنەوە' : 'Refresh'}</span>
@@ -459,22 +462,26 @@ export function AdminPortalView({
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-medium text-[#FAF0DD] hover:bg-white/10"
+              aria-label={isKurdish ? 'Switch to English' : 'گۆڕین بۆ کوردی'}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 text-[12px] font-medium text-[#FAF0DD] hover:bg-white/10 sm:px-3"
             >
               <Globe className="h-3.5 w-3.5 text-[#DFB86B]" />
-              <span>{isKurdish ? 'English' : 'کوردی'}</span>
+              <span className="hidden sm:inline">{isKurdish ? 'English' : 'کوردی'}</span>
+              <span className="sm:hidden">{isKurdish ? 'EN' : 'کوردی'}</span>
             </button>
             <a
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-medium text-[#FAF0DD] hover:bg-white/10"
+              aria-label={isKurdish ? 'ویبسایت' : 'Website'}
+              className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 text-[12px] font-medium text-[#FAF0DD] hover:bg-white/10 sm:w-auto sm:px-3"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <BackIcon className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{isKurdish ? 'ویبسایت' : 'Website'}</span>
             </a>
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#B0843B]/45 bg-[#B0843B]/15 px-3 py-1.5 text-[12px] font-medium text-[#F5DC9F] hover:bg-[#B0843B]/25"
+              aria-label={dict.auth.signOut}
+              className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-[#B0843B]/45 bg-[#B0843B]/15 text-[12px] font-medium text-[#F5DC9F] hover:bg-[#B0843B]/25 sm:w-auto sm:px-3"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{dict.auth.signOut}</span>
@@ -483,10 +490,10 @@ export function AdminPortalView({
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1320px] space-y-6 p-4 sm:p-6">
+      <main className="mx-auto max-w-[1320px] space-y-5 p-3.5 sm:space-y-6 sm:p-6">
         {/* Heading + KPI Strip */}
         <div>
-          <h1 className="text-[24px] font-bold text-[#24160F]">
+          <h1 className="text-[21px] font-bold text-[#24160F] sm:text-[24px]">
             {dict.licensing.adminPanelTitle}
           </h1>
           <p className="mt-1 text-[13px] text-[#6C5A4C]">{dict.licensing.adminPanelSubtitle}</p>
@@ -631,25 +638,25 @@ export function AdminPortalView({
         </section>
 
         {/* Issued Keys Management Table */}
-        <section className="rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className="space-y-4 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-6">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <h2 className="text-[16px] font-bold text-[#24160F]">
               {dict.licensing.issuedKeysTitle} ({filteredKeys.length})
             </h2>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="relative w-full sm:w-56">
                 <Search className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8F7C6B]" />
                 <input
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={isKurdish ? 'گەڕان بە کلیل یان کڕیار...' : 'Search key or note...'}
-                  className="w-52 rounded-xl border border-[#D9CBB6] bg-white py-1.5 ps-8 pe-3 text-[12.5px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#D9CBB6] bg-white py-2 ps-8 pe-3 text-[12.5px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
                 />
               </div>
 
-              <div className="inline-flex rounded-xl border border-[#DFD2BE] bg-white p-0.5 text-[12px]">
+              <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-xl border border-[#DFD2BE] bg-white p-0.5 text-[12px]">
                 {(
                   [
                     { id: 'all', label: dict.common.all },
@@ -662,7 +669,7 @@ export function AdminPortalView({
                     key={tab.id}
                     type="button"
                     onClick={() => setStatusFilter(tab.id)}
-                    className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
+                    className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
                       statusFilter === tab.id
                         ? 'bg-[#21130C] text-[#FAF0DD]'
                         : 'text-[#6C5A4C] hover:text-[#24160F]'
@@ -680,120 +687,231 @@ export function AdminPortalView({
               {dict.licensing.noKeysYet}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-[#EAE0D1] bg-white">
-              <table className="w-full min-w-[780px] border-collapse text-start text-[12.5px]">
-                <thead>
-                  <tr className="border-b border-[#EFE6D8] bg-[#FAF6F0] text-[#6C5A4C]">
-                    <th className="px-4 py-2.5 font-semibold text-start">
-                      {dict.licensing.keyInputLabel}
-                    </th>
-                    <th className="px-4 py-2.5 font-semibold text-start">
-                      {dict.licensing.planSelectLabel}
-                    </th>
-                    <th className="px-4 py-2.5 font-semibold text-start">
-                      {dict.licensing.durationLabel}
-                    </th>
-                    <th className="px-4 py-2.5 font-semibold text-start">
-                      {dict.licensing.customerNoteLabel}
-                    </th>
-                    <th className="px-4 py-2.5 font-semibold text-start">
-                      {isKurdish ? 'بەکارهێنەر / بەسەرچوون' : 'Redeemed By / Expires'}
-                    </th>
-                    <th className="px-4 py-2.5 font-semibold text-start">{dict.table.status}</th>
-                    <th className="px-4 py-2.5 font-semibold text-end">{dict.table.actions}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F1E8DA]">
-                  {filteredKeys.map((rec) => {
-                    const statusColor =
-                      rec.status === 'unused'
-                        ? 'text-[#2C6B46]'
-                        : rec.status === 'used'
-                        ? 'text-[#7D6A59]'
-                        : 'text-[#A0342A]';
-                    const statusText =
-                      rec.status === 'unused'
-                        ? dict.licensing.statusUnused
-                        : rec.status === 'used'
-                        ? dict.licensing.statusUsed
-                        : dict.licensing.statusRevoked;
+            <>
+              {/* Mobile & Tablet Cards */}
+              <div className="space-y-3 lg:hidden">
+                {filteredKeys.map((rec) => {
+                  const statusColor =
+                    rec.status === 'unused'
+                      ? 'bg-[#EBF6EF] text-[#2C6B46]'
+                      : rec.status === 'used'
+                      ? 'bg-[#F3ECE1] text-[#7D6A59]'
+                      : 'bg-[#FDF1F0] text-[#A0342A]';
+                  const statusText =
+                    rec.status === 'unused'
+                      ? dict.licensing.statusUnused
+                      : rec.status === 'used'
+                      ? dict.licensing.statusUsed
+                      : dict.licensing.statusRevoked;
 
-                    return (
-                      <tr key={rec.code} className="hover:bg-[#FCF9F4]">
-                        <td className="px-4 py-3">
-                          <code
-                            dir="ltr"
-                            className="inline-block font-mono text-[12.5px] font-semibold tracking-wide text-[#24160F]"
-                          >
-                            {rec.code}
-                          </code>
-                        </td>
-                        <td className="px-4 py-3 font-medium text-[#24160F]">
-                          {dict.plans[rec.plan]}
-                        </td>
-                        <td className="px-4 py-3 text-[#5A483B]">
-                          {durationLabel(rec.durationDays)}
-                        </td>
-                        <td className="max-w-[190px] truncate px-4 py-3 text-[#6C5A4C]">
-                          {rec.note || '—'}
-                        </td>
-                        <td className="px-4 py-3 text-[12px] text-[#6C5A4C]">
-                          {rec.status === 'used' ? (
-                            <div className="space-y-0.5">
-                              <div dir="ltr" className="truncate max-w-[180px] font-mono text-[11.5px] text-[#24160F]">
-                                {rec.redeemedEmail || rec.redeemedBy || '—'}
-                              </div>
-                              <div dir="ltr" className="font-mono-nums text-[11px] text-[#8A7664]">
-                                {rec.expiresAt === 'lifetime'
-                                  ? dict.licensing.lifetimeLabel
-                                  : formatDateShort(rec.expiresAt)}
-                              </div>
-                            </div>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td className={`px-4 py-3 font-semibold ${statusColor}`}>{statusText}</td>
-                        <td className="px-4 py-3 text-end">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => void handleCopy(rec.code)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#E2D6C5] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#3D2B20] hover:bg-[#F3ECE1]"
-                            >
-                              <Copy className="h-3 w-3" />
-                              <span>
-                                {copiedCode === rec.code ? dict.qr.copied : dict.licensing.copyKey}
-                              </span>
-                            </button>
-                            {rec.status === 'unused' && (
-                              <button
-                                type="button"
-                                onClick={() => void onRevokeKey(rec.code)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#E5C6C3] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#9A332A] hover:bg-[#FDF1F0]"
-                              >
-                                <Ban className="h-3 w-3" />
-                                <span>{dict.licensing.revokeBtn}</span>
-                              </button>
-                            )}
-                            {rec.status !== 'used' && (
-                              <button
-                                type="button"
-                                onClick={() => void onDeleteKey(rec.code)}
-                                aria-label={dict.common.delete}
-                                className="inline-flex items-center justify-center rounded-lg border border-[#E5D8C6] bg-white p-1.5 text-[#8A7664] hover:border-[#E5C6C3] hover:bg-[#FDF1F0] hover:text-[#9A332A]"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            )}
+                  return (
+                    <div
+                      key={rec.code}
+                      className="rounded-xl border border-[#EAE0D1] bg-white p-3.5 space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <code
+                          dir="ltr"
+                          className="break-all font-mono text-[13px] font-bold tracking-wide text-[#24160F]"
+                        >
+                          {rec.code}
+                        </code>
+                        <span
+                          className={`shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-semibold ${statusColor}`}
+                        >
+                          {statusText}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-[12px]">
+                        <div>
+                          <div className="text-[11px] text-[#8A7664]">
+                            {dict.licensing.planSelectLabel}
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          <div className="font-semibold text-[#24160F]">
+                            {dict.plans[rec.plan]}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-[#8A7664]">
+                            {dict.licensing.durationLabel}
+                          </div>
+                          <div className="text-[#5A483B]">{durationLabel(rec.durationDays)}</div>
+                        </div>
+                      </div>
+
+                      {rec.note && (
+                        <div className="rounded-lg bg-[#FAF6F0] px-2.5 py-1.5 text-[12px] text-[#5A483B]">
+                          {rec.note}
+                        </div>
+                      )}
+
+                      {rec.status === 'used' && (
+                        <div className="rounded-lg border border-[#EFE6D8] bg-[#FCF9F4] px-2.5 py-2 text-[11.5px] space-y-0.5">
+                          <div dir="ltr" className="break-all font-mono text-[#24160F]">
+                            {rec.redeemedEmail || rec.redeemedBy || '—'}
+                          </div>
+                          <div dir="ltr" className="font-mono-nums text-[#8A7664]">
+                            {rec.expiresAt === 'lifetime'
+                              ? dict.licensing.lifetimeLabel
+                              : formatDateShort(rec.expiresAt)}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2 border-t border-[#F1E8DA] pt-2.5">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopy(rec.code)}
+                          className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2D6C5] bg-white px-3 py-1.5 text-[12px] font-medium text-[#3D2B20] hover:bg-[#F3ECE1]"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>
+                            {copiedCode === rec.code ? dict.qr.copied : dict.licensing.copyKey}
+                          </span>
+                        </button>
+                        {rec.status === 'unused' && (
+                          <button
+                            type="button"
+                            onClick={() => void onRevokeKey(rec.code)}
+                            className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E5C6C3] bg-white px-3 py-1.5 text-[12px] font-medium text-[#9A332A] hover:bg-[#FDF1F0]"
+                          >
+                            <Ban className="h-3.5 w-3.5" />
+                            <span>{dict.licensing.revokeBtn}</span>
+                          </button>
+                        )}
+                        {rec.status !== 'used' && (
+                          <button
+                            type="button"
+                            onClick={() => void onDeleteKey(rec.code)}
+                            aria-label={dict.common.delete}
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5D8C6] bg-white text-[#8A7664] hover:border-[#E5C6C3] hover:bg-[#FDF1F0] hover:text-[#9A332A]"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden overflow-x-auto rounded-xl border border-[#EAE0D1] bg-white lg:block">
+                <table className="w-full min-w-[780px] border-collapse text-start text-[12.5px]">
+                  <thead>
+                    <tr className="border-b border-[#EFE6D8] bg-[#FAF6F0] text-[#6C5A4C]">
+                      <th className="px-4 py-2.5 font-semibold text-start">
+                        {dict.licensing.keyInputLabel}
+                      </th>
+                      <th className="px-4 py-2.5 font-semibold text-start">
+                        {dict.licensing.planSelectLabel}
+                      </th>
+                      <th className="px-4 py-2.5 font-semibold text-start">
+                        {dict.licensing.durationLabel}
+                      </th>
+                      <th className="px-4 py-2.5 font-semibold text-start">
+                        {dict.licensing.customerNoteLabel}
+                      </th>
+                      <th className="px-4 py-2.5 font-semibold text-start">
+                        {isKurdish ? 'بەکارهێنەر / بەسەرچوون' : 'Redeemed By / Expires'}
+                      </th>
+                      <th className="px-4 py-2.5 font-semibold text-start">{dict.table.status}</th>
+                      <th className="px-4 py-2.5 font-semibold text-end">{dict.table.actions}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F1E8DA]">
+                    {filteredKeys.map((rec) => {
+                      const statusColor =
+                        rec.status === 'unused'
+                          ? 'text-[#2C6B46]'
+                          : rec.status === 'used'
+                          ? 'text-[#7D6A59]'
+                          : 'text-[#A0342A]';
+                      const statusText =
+                        rec.status === 'unused'
+                          ? dict.licensing.statusUnused
+                          : rec.status === 'used'
+                          ? dict.licensing.statusUsed
+                          : dict.licensing.statusRevoked;
+
+                      return (
+                        <tr key={rec.code} className="hover:bg-[#FCF9F4]">
+                          <td className="px-4 py-3">
+                            <code
+                              dir="ltr"
+                              className="inline-block font-mono text-[12.5px] font-semibold tracking-wide text-[#24160F]"
+                            >
+                              {rec.code}
+                            </code>
+                          </td>
+                          <td className="px-4 py-3 font-medium text-[#24160F]">
+                            {dict.plans[rec.plan]}
+                          </td>
+                          <td className="px-4 py-3 text-[#5A483B]">
+                            {durationLabel(rec.durationDays)}
+                          </td>
+                          <td className="max-w-[190px] truncate px-4 py-3 text-[#6C5A4C]">
+                            {rec.note || '—'}
+                          </td>
+                          <td className="px-4 py-3 text-[12px] text-[#6C5A4C]">
+                            {rec.status === 'used' ? (
+                              <div className="space-y-0.5">
+                                <div dir="ltr" className="max-w-[180px] truncate font-mono text-[11.5px] text-[#24160F]">
+                                  {rec.redeemedEmail || rec.redeemedBy || '—'}
+                                </div>
+                                <div dir="ltr" className="font-mono-nums text-[11px] text-[#8A7664]">
+                                  {rec.expiresAt === 'lifetime'
+                                    ? dict.licensing.lifetimeLabel
+                                    : formatDateShort(rec.expiresAt)}
+                                </div>
+                              </div>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td className={`px-4 py-3 font-semibold ${statusColor}`}>{statusText}</td>
+                          <td className="px-4 py-3 text-end">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => void handleCopy(rec.code)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#E2D6C5] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#3D2B20] hover:bg-[#F3ECE1]"
+                              >
+                                <Copy className="h-3 w-3" />
+                                <span>
+                                  {copiedCode === rec.code ? dict.qr.copied : dict.licensing.copyKey}
+                                </span>
+                              </button>
+                              {rec.status === 'unused' && (
+                                <button
+                                  type="button"
+                                  onClick={() => void onRevokeKey(rec.code)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5C6C3] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#9A332A] hover:bg-[#FDF1F0]"
+                                >
+                                  <Ban className="h-3 w-3" />
+                                  <span>{dict.licensing.revokeBtn}</span>
+                                </button>
+                              )}
+                              {rec.status !== 'used' && (
+                                <button
+                                  type="button"
+                                  onClick={() => void onDeleteKey(rec.code)}
+                                  aria-label={dict.common.delete}
+                                  className="inline-flex items-center justify-center rounded-lg border border-[#E5D8C6] bg-white p-1.5 text-[#8A7664] hover:border-[#E5C6C3] hover:bg-[#FDF1F0] hover:text-[#9A332A]"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </section>
       </main>
