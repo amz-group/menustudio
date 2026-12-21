@@ -15,6 +15,15 @@ export interface MenuLanguageLabels {
   emptyItems: string;
   poweredBy: string;
   chooseLanguage: string;
+  searchPlaceholder: string;
+  favorites: string;
+  myOrder: string;
+  addToOrder: string;
+  total: string;
+  clear: string;
+  showWaiterNote: string;
+  close: string;
+  featuredTag: string;
   defaultCategories: Record<BusinessType, string>;
 }
 
@@ -44,6 +53,15 @@ export const MENU_LANGUAGES: MenuLanguageConfig[] = [
       emptyItems: 'هیچ بەرهەمێک لەم بەشەدا نییە.',
       poweredBy: 'دروستکراوە بە KRD Menu Studio',
       chooseLanguage: 'زمان هەڵبژێرە',
+      searchPlaceholder: 'گەڕان لە مێنوو...',
+      favorites: 'دڵخوازەکان',
+      myOrder: 'داواکارییەکەم',
+      addToOrder: 'زیادکردن بۆ داواکاری',
+      total: 'کۆی گشتی',
+      clear: 'پاککردنەوە',
+      showWaiterNote: 'ئەم لیستە پیشانی کارمەندی خزمەتگوزار بدە بۆ تۆمارکردنی داواکارییەکەت.',
+      close: 'داخستن',
+      featuredTag: 'تایبەتی چێشتلێنەر',
       defaultCategories: {
         restaurant: 'خواردنە سەرەکییەکان',
         cafe: 'قاوە و خواردنەوەکان',
@@ -65,6 +83,15 @@ export const MENU_LANGUAGES: MenuLanguageConfig[] = [
       emptyItems: 'لا توجد أصناف في هذا القسم حالياً.',
       poweredBy: 'مُصمم بواسطة KRD Menu Studio',
       chooseLanguage: 'اختر اللغة',
+      searchPlaceholder: 'ابحث في القائمة...',
+      favorites: 'المفضلة',
+      myOrder: 'طلبي',
+      addToOrder: 'إضافة للطلب',
+      total: 'الإجمالي',
+      clear: 'مسح',
+      showWaiterNote: 'اعرض هذه القائمة على النادل لتسجيل طلبك بسهولة.',
+      close: 'إغلاق',
+      featuredTag: 'اختيار الشيف',
       defaultCategories: {
         restaurant: 'الأطباق الرئيسية',
         cafe: 'القهوة والمشروبات',
@@ -86,6 +113,15 @@ export const MENU_LANGUAGES: MenuLanguageConfig[] = [
       emptyItems: 'No items in this category yet.',
       poweredBy: 'Crafted with KRD Menu Studio',
       chooseLanguage: 'Language',
+      searchPlaceholder: 'Search menu...',
+      favorites: 'Favorites',
+      myOrder: 'My Selection',
+      addToOrder: 'Add to Selection',
+      total: 'Total',
+      clear: 'Clear',
+      showWaiterNote: 'Show this summary to your server to place your table order.',
+      close: 'Close',
+      featuredTag: 'Chef Special',
       defaultCategories: {
         restaurant: 'Main Dishes',
         cafe: 'Coffee & Drinks',
@@ -107,6 +143,15 @@ export const MENU_LANGUAGES: MenuLanguageConfig[] = [
       emptyItems: 'Bu kategoride henüz ürün bulunmuyor.',
       poweredBy: 'KRD Menu Studio ile hazırlandı',
       chooseLanguage: 'Dil',
+      searchPlaceholder: 'Menüde ara...',
+      favorites: 'Favoriler',
+      myOrder: 'Seçimlerim',
+      addToOrder: 'Siparişe Ekle',
+      total: 'Toplam',
+      clear: 'Temizle',
+      showWaiterNote: 'Siparişinizi vermek için bu listeyi garsona gösterin.',
+      close: 'Kapat',
+      featuredTag: 'Şefin Önerisi',
       defaultCategories: {
         restaurant: 'Ana Yemekler',
         cafe: 'Kahve ve İçecekler',
@@ -128,6 +173,15 @@ export const MENU_LANGUAGES: MenuLanguageConfig[] = [
       emptyItems: 'در حال حاضر موردی در این بخش وجود ندارد.',
       poweredBy: 'ساخته شده با KRD Menu Studio',
       chooseLanguage: 'زبان',
+      searchPlaceholder: 'جستجو در منو...',
+      favorites: 'علاقه‌مندی‌ها',
+      myOrder: 'سفارش من',
+      addToOrder: 'افزودن به سفارش',
+      total: 'جمع کل',
+      clear: 'پاک کردن',
+      showWaiterNote: 'این فهرست را برای ثبت سفارش به گارسون نشان دهید.',
+      close: 'بستن',
+      featuredTag: 'پیشنهاد سرآشپز',
       defaultCategories: {
         restaurant: 'غذاهای اصلی',
         cafe: 'قهوه و نوشیدنی‌ها',
@@ -149,6 +203,15 @@ export const MENU_LANGUAGES: MenuLanguageConfig[] = [
       emptyItems: 'Di vê beşê de hêj ti berhem tune ye.',
       poweredBy: 'Bi KRD Menu Studio hatiye çêkirin',
       chooseLanguage: 'Ziman',
+      searchPlaceholder: 'Di menûyê de bigere...',
+      favorites: 'Bijarte',
+      myOrder: 'Daxwaza Min',
+      addToOrder: 'Têxe Daxwazê',
+      total: 'Giştî',
+      clear: 'Paqij bike',
+      showWaiterNote: 'Vê lîsteyê nîşanî xizmetkar bide da ku daxwaza te tomar bike.',
+      close: 'Bigire',
+      featuredTag: 'Taybetiya Aşpêj',
       defaultCategories: {
         restaurant: 'Xwarinên Sereke',
         cafe: 'Qehwe û Vexwarin',
@@ -170,6 +233,15 @@ export const MENU_LANGUAGES: MenuLanguageConfig[] = [
       emptyItems: 'Aucun article dans cette catégorie pour le moment.',
       poweredBy: 'Créé avec KRD Menu Studio',
       chooseLanguage: 'Langue',
+      searchPlaceholder: 'Rechercher au menu...',
+      favorites: 'Favoris',
+      myOrder: 'Ma Sélection',
+      addToOrder: 'Ajouter à la sélection',
+      total: 'Total',
+      clear: 'Effacer',
+      showWaiterNote: 'Montrez ce récapitulatif à votre serveur pour commander.',
+      close: 'Fermer',
+      featuredTag: 'Choix du Chef',
       defaultCategories: {
         restaurant: 'Plats Principaux',
         cafe: 'Cafés & Boissons',
@@ -191,6 +263,15 @@ export const MENU_LANGUAGES: MenuLanguageConfig[] = [
       emptyItems: 'Derzeit keine Einträge in dieser Kategorie.',
       poweredBy: 'Erstellt mit KRD Menu Studio',
       chooseLanguage: 'Sprache',
+      searchPlaceholder: 'Menü durchsuchen...',
+      favorites: 'Favoriten',
+      myOrder: 'Meine Auswahl',
+      addToOrder: 'Zur Auswahl hinzufügen',
+      total: 'Gesamt',
+      clear: 'Leeren',
+      showWaiterNote: 'Zeigen Sie diese Auswahl Ihrem Kellner zur Bestellung.',
+      close: 'Schließen',
+      featuredTag: 'Empfehlung des Kochs',
       defaultCategories: {
         restaurant: 'Hauptgerichte',
         cafe: 'Kaffee & Getränke',
@@ -229,10 +310,6 @@ export function getRequiredPlanForMenuLanguage(code: MenuLanguage): PlanId {
   return getMenuLanguageConfig(code).requiredPlan;
 }
 
-/**
- * Resolves the active language list for a menu, always guaranteeing the primary language is included
- * and every entry is a valid deduplicated MenuLanguage code.
- */
 export function resolveEnabledMenuLanguages(
   primaryLanguage: MenuLanguage | string | undefined,
   enabledLanguages?: unknown
@@ -259,10 +336,6 @@ export function resolveEnabledMenuLanguages(
   return result.slice(0, 8);
 }
 
-/**
- * Toggles a language in the enabled list while always ensuring at least one language remains enabled
- * and keeping primaryLanguage valid.
- */
 export function toggleEnabledMenuLanguage(
   currentPrimary: MenuLanguage,
   currentEnabled: MenuLanguage[],

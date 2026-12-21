@@ -36,10 +36,15 @@ test('Free plan enforces menu, category, item, and theme limits', () => {
   assert.equal(canAddItem('free', 11), true);
   assert.equal(canAddItem('free', 12), false);
   assert.equal(isThemeUnlocked('free', 'classic_luxury'), true);
+  assert.equal(isThemeUnlocked('free', 'espresso_gold'), true);
   assert.equal(isThemeUnlocked('free', 'modern_clean'), true);
   assert.equal(isThemeUnlocked('free', 'dark_elegant'), false);
+  assert.equal(isThemeUnlocked('free', 'emerald_bistro'), false);
   assert.equal(isThemeUnlocked('pro', 'dark_elegant'), true);
+  assert.equal(isThemeUnlocked('pro', 'emerald_bistro'), true);
+  assert.equal(isThemeUnlocked('pro', 'saffron_marble'), false);
   assert.equal(isThemeUnlocked('business', 'patisserie_gold'), true);
+  assert.equal(isThemeUnlocked('business', 'saffron_marble'), true);
 });
 
 test('Menu languages are gated properly across Free, Pro, and Business plans', () => {

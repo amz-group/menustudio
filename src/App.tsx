@@ -19,6 +19,7 @@ import type {
 import { getDict } from './utils/i18n';
 import { generateActivationKeyCode, isStudioAdminEmail } from './utils/licenses';
 import { canCreateMenu, filterMenus, getPlanLimits } from './utils/plans';
+import { SHOWCASE_TEMPLATES } from './utils/seedData';
 import {
   auth,
   completeGoogleRedirectSignIn,
@@ -199,14 +200,19 @@ function StudioApp() {
     fetchPublishedMenuBySlug(publicSlug)
       .then((found) => {
         if (!active) return;
-        setPublicMenu(found);
+        const resolved = found ?? SHOWCASE_TEMPLATES.find((m) => m.slug === publicSlug) ?? null;
+        setPublicMenu(resolved);
         setPublicLoading(false);
         if (found) {
           void recordMenuVisitCloud(found.id);
         }
       })
       .catch(() => {
-        if (active) setPublicLoading(false);
+        if (active) {
+          const fallback = SHOWCASE_TEMPLATES.find((m) => m.slug === publicSlug) ?? null;
+          setPublicMenu(fallback);
+          setPublicLoading(false);
+        }
       });
     return () => {
       active = false;

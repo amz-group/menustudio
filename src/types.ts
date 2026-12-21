@@ -8,12 +8,15 @@ export type MenuStatus = 'draft' | 'published';
 
 export type MenuThemeId =
   | 'classic_luxury'
-  | 'dark_elegant'
+  | 'espresso_gold'
   | 'modern_clean'
+  | 'dark_elegant'
   | 'coffee_vintage'
-  | 'patisserie_gold';
+  | 'emerald_bistro'
+  | 'patisserie_gold'
+  | 'saffron_marble';
 
-export type MenuLayoutStyle = 'list' | 'grid' | 'editorial';
+export type MenuLayoutStyle = 'list' | 'grid' | 'editorial' | 'showcase';
 export type MenuHeaderStyle = 'hero' | 'compact' | 'centered_crest';
 export type MenuCardStyle = 'bordered' | 'elevated' | 'minimal';
 export type MenuFontStyle = 'classic' | 'modern' | 'royal';

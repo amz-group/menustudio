@@ -146,6 +146,10 @@ export interface Dictionary {
     layoutList: string;
     layoutGrid: string;
     layoutEditorial: string;
+    layoutShowcase: string;
+    previewMobile: string;
+    previewTablet: string;
+    previewDesktop: string;
     headerStyle: string;
     headerHero: string;
     headerCompact: string;
@@ -388,8 +392,12 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       proRequired: 'بۆ پلانی پڕۆ / بزنس',
       layoutStyle: 'شێوەی ڕیزکردنی بەرهەمەکان',
       layoutList: 'لیستی کلاسیک',
-      layoutGrid: 'تۆڕی دوو ستوونی',
+      layoutGrid: 'تۆڕی کارتی وێنەدار',
       layoutEditorial: 'کلاسیکی ڕیستۆرانتی شاهانە',
+      layoutShowcase: 'نمایشی گەورە و مۆدێرن',
+      previewMobile: 'مۆبایل',
+      previewTablet: 'تابلێت',
+      previewDesktop: 'کۆمپیوتەر',
       headerStyle: 'شێوەی سەردێڕ (Header)',
       headerHero: 'کەڤەری تەواو',
       headerCompact: 'سەردێڕی مۆدێرنی کورت',
@@ -631,8 +639,12 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       proRequired: 'Pro / Business',
       layoutStyle: 'Menu Item Layout',
       layoutList: 'Classic List',
-      layoutGrid: '2-Column Grid',
+      layoutGrid: 'Photo Card Grid',
       layoutEditorial: 'Fine Dining Editorial',
+      layoutShowcase: 'Magazine Showcase',
+      previewMobile: 'Mobile',
+      previewTablet: 'Tablet',
+      previewDesktop: 'Desktop',
       headerStyle: 'Header Style',
       headerHero: 'Full Cover Hero',
       headerCompact: 'Compact Modern Bar',

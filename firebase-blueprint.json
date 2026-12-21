@@ -53,7 +53,7 @@
         "name": { "type": "string", "minLength": 1, "maxLength": 100 },
         "subtitle": { "type": "string", "maxLength": 180 },
         "businessType": { "type": "string", "enum": ["restaurant", "cafe", "sweets"] },
-        "themeId": { "type": "string", "enum": ["classic_luxury", "dark_elegant", "modern_clean", "coffee_vintage", "patisserie_gold"] },
+        "themeId": { "type": "string", "enum": ["classic_luxury", "espresso_gold", "modern_clean", "dark_elegant", "emerald_bistro", "coffee_vintage", "patisserie_gold", "saffron_marble"] },
         "customAccent": { "type": "string", "maxLength": 20, "pattern": "^#[0-9a-fA-F]{6}$" },
         "designOptions": { "type": "object", "description": "Layout, header, card, font, radius, price, and color overrides." },
         "currency": { "type": "string", "enum": ["IQD", "USD"] },

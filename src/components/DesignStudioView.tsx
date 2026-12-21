@@ -6,7 +6,11 @@ import {
   LayoutGrid,
   List,
   Lock,
+  Monitor,
+  PanelsTopLeft,
   RotateCcw,
+  Smartphone,
+  Tablet,
 } from 'lucide-react';
 import type {
   AppLanguage,
@@ -26,9 +30,9 @@ import { getDict } from '../utils/i18n';
 import { getPlanLimits, isThemeUnlocked } from '../utils/plans';
 import { sanitizeImageSource } from '../utils/imageUpload';
 import { DEFAULT_DESIGN_OPTIONS, resolveDesignOptions } from '../utils/designOptions';
-import { THEME_LIST } from '../utils/themes';
+import { getThemeConfig, THEME_LIST } from '../utils/themes';
 import { ImageUploadField } from './ImageUploadField';
-import { MobileMenuPreview } from './MobileMenuPreview';
+import { MobileMenuPreview, type PreviewDeviceMode } from './MobileMenuPreview';
 
 interface DesignStudioViewProps {
   menus: DigitalMenu[];
@@ -56,6 +60,7 @@ export function DesignStudioView({
   const dict = getDict(language);
   const limits = getPlanLimits(planId);
   const [subTab, setSubTab] = useState<'themes' | 'customize' | 'branding'>('themes');
+  const [previewDevice, setPreviewDevice] = useState<PreviewDeviceMode>('mobile');
   const menu = selectedMenu ?? menus[0] ?? null;
 
   if (!menu) {
@@ -84,11 +89,14 @@ export function DesignStudioView({
       onUpgradePrompt();
       return;
     }
+    const themeCfg = getThemeConfig(themeId);
     onUpdateMenu({
       ...menu,
       themeId,
+      customAccent: undefined,
       designOptions: {
         ...design,
+        ...themeCfg.recommended,
         customCanvasBg: undefined,
         customSurfaceBg: undefined,
         customHeaderBg: undefined,
@@ -123,8 +131,9 @@ export function DesignStudioView({
   };
 
   const layoutChoices: Array<{ id: MenuLayoutStyle; label: string; icon: typeof List }> = [
-    { id: 'list', label: dict.design.layoutList, icon: List },
     { id: 'grid', label: dict.design.layoutGrid, icon: LayoutGrid },
+    { id: 'showcase', label: dict.design.layoutShowcase, icon: PanelsTopLeft },
+    { id: 'list', label: dict.design.layoutList, icon: List },
     { id: 'editorial', label: dict.design.layoutEditorial, icon: AlignJustify },
   ];
 
@@ -223,13 +232,25 @@ export function DesignStudioView({
         })}
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div
+        className={`grid grid-cols-1 items-start gap-5 ${
+          previewDevice === 'mobile' ? 'xl:grid-cols-[minmax(0,1fr)_320px]' : ''
+        }`}
+      >
         <div className="min-w-0 rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 sm:p-5">
           {subTab === 'themes' && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {THEME_LIST.map((theme) => {
                 const unlocked = isThemeUnlocked(planId, theme.id);
                 const active = menu.themeId === theme.id;
+                const tierLabel =
+                  theme.minPlan === 'free'
+                    ? language === 'ckb'
+                      ? 'بێبەرامبەر'
+                      : 'Free'
+                    : theme.minPlan === 'pro'
+                    ? 'Pro'
+                    : 'Business';
                 return (
                   <button
                     key={theme.id}
@@ -242,7 +263,7 @@ export function DesignStudioView({
                     }`}
                   >
                     <div
-                      className="relative flex h-40 w-full flex-col items-center justify-center gap-2 overflow-hidden p-3.5"
+                      className="relative flex h-44 w-full flex-col items-center justify-center gap-2 overflow-hidden p-3.5"
                       style={{ background: theme.previewGradient }}
                     >
                       {active && (
@@ -250,14 +271,13 @@ export function DesignStudioView({
                           <Check className="h-4 w-4" />
                         </span>
                       )}
-                      {!unlocked && (
-                        <span className="z-10 inline-flex items-center gap-1 self-start rounded-lg bg-black/65 px-2.5 py-0.5 text-[10.5px] font-medium text-[#FAF0DD]">
-                          <Lock className="h-3 w-3" />
-                          {dict.design.proRequired}
-                        </span>
-                      )}
+                      <span className="absolute start-3 top-3 z-10 inline-flex items-center gap-1 rounded-lg bg-black/60 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#FAF0DD] backdrop-blur-xs">
+                        {!unlocked && <Lock className="h-3 w-3" />}
+                        <span>{tierLabel}</span>
+                      </span>
+
                       <div
-                        className="w-[78%] overflow-hidden rounded-xl border shadow-md"
+                        className="mt-4 w-[82%] overflow-hidden rounded-xl border shadow-lg"
                         style={{
                           backgroundColor: theme.canvasBg,
                           borderColor: theme.border,
@@ -275,50 +295,152 @@ export function DesignStudioView({
                             style={{ backgroundColor: theme.previewAccentBar }}
                           />
                         </div>
-                        <div className="space-y-1.5 p-2.5">
-                          <div
-                            className="flex items-center justify-between rounded-md border px-2 py-1.5"
-                            style={{
-                              backgroundColor: theme.surfaceBg,
-                              borderColor: theme.border,
-                            }}
-                          >
-                            <span
-                              className="text-[9px] font-semibold"
-                              style={{ color: theme.textPrimary }}
-                            >
-                              {language === 'ckb' ? 'ستەیکی شاهانە' : 'Signature Grill'}
-                            </span>
-                            <span
-                              dir="ltr"
-                              className="font-mono-nums text-[8.5px] font-bold"
-                              style={{ color: theme.accent }}
-                            >
-                              18,000
-                            </span>
+
+                        {theme.recommended.layoutStyle === 'grid' ? (
+                          <div className="grid grid-cols-2 gap-1.5 p-2">
+                            {[
+                              { title: language === 'ckb' ? 'مۆکای سارد' : 'Iced Mocha', price: '5,000' },
+                              { title: language === 'ckb' ? 'کاپوچینۆ' : 'Cappuccino', price: '4,000' },
+                            ].map((sample) => (
+                              <div
+                                key={sample.title}
+                                className="overflow-hidden rounded-lg border"
+                                style={{
+                                  backgroundColor: theme.surfaceBg,
+                                  borderColor: theme.border,
+                                }}
+                              >
+                                <div
+                                  className="h-6 w-full opacity-85"
+                                  style={{ background: theme.previewGradient }}
+                                />
+                                <div className="p-1.5">
+                                  <div
+                                    className="truncate text-[8px] font-semibold"
+                                    style={{ color: theme.textPrimary }}
+                                  >
+                                    {sample.title}
+                                  </div>
+                                  <div
+                                    dir="ltr"
+                                    className="mt-0.5 inline-block rounded-full px-1.5 py-0.5 font-mono-nums text-[7.5px] font-bold"
+                                    style={{
+                                      backgroundColor: `${theme.accent}24`,
+                                      color: theme.accent,
+                                    }}
+                                  >
+                                    {sample.price}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
                           </div>
-                          <div
-                            className="flex items-center justify-between rounded-md border px-2 py-1.5"
-                            style={{
-                              backgroundColor: theme.surfaceBg,
-                              borderColor: theme.border,
-                            }}
-                          >
-                            <span
-                              className="text-[9px] font-semibold"
-                              style={{ color: theme.textPrimary }}
+                        ) : theme.recommended.layoutStyle === 'showcase' ? (
+                          <div className="p-2">
+                            <div
+                              className="overflow-hidden rounded-lg border"
+                              style={{
+                                backgroundColor: theme.surfaceBg,
+                                borderColor: theme.border,
+                              }}
                             >
-                              {language === 'ckb' ? 'کاپوچینۆی تایبەت' : 'Artisan Latte'}
-                            </span>
-                            <span
-                              dir="ltr"
-                              className="font-mono-nums text-[8.5px] font-bold"
-                              style={{ color: theme.accent }}
-                            >
-                              4,500
-                            </span>
+                              <div
+                                className="h-9 w-full opacity-90"
+                                style={{ background: theme.previewGradient }}
+                              />
+                              <div className="flex items-center justify-between px-2 py-1.5">
+                                <span
+                                  className="text-[8.5px] font-semibold"
+                                  style={{ color: theme.textPrimary }}
+                                >
+                                  {language === 'ckb' ? 'ستەیکی شاهانە' : 'Signature Grill'}
+                                </span>
+                                <span
+                                  dir="ltr"
+                                  className="rounded-full px-1.5 py-0.5 font-mono-nums text-[8px] font-bold"
+                                  style={{
+                                    backgroundColor: `${theme.accent}24`,
+                                    color: theme.accent,
+                                  }}
+                                >
+                                  18,000
+                                </span>
+                              </div>
+                            </div>
                           </div>
-                        </div>
+                        ) : theme.recommended.layoutStyle === 'editorial' ? (
+                          <div className="space-y-1.5 p-2.5">
+                            {[
+                              { title: language === 'ckb' ? 'ئێسپرێسۆی ئۆریجین' : 'Origin Espresso', price: '3,500' },
+                              { title: language === 'ckb' ? 'کرۆسانتی تازە' : 'Butter Croissant', price: '4,000' },
+                            ].map((sample) => (
+                              <div key={sample.title} className="flex items-center gap-1.5">
+                                <span
+                                  className="text-[8.5px] font-semibold"
+                                  style={{ color: theme.textPrimary }}
+                                >
+                                  {sample.title}
+                                </span>
+                                <span
+                                  className="flex-1 border-b border-dotted opacity-50"
+                                  style={{ borderColor: theme.textSecondary }}
+                                />
+                                <span
+                                  dir="ltr"
+                                  className="font-mono-nums text-[8px] font-bold"
+                                  style={{ color: theme.accent }}
+                                >
+                                  {sample.price}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="space-y-1.5 p-2.5">
+                            <div
+                              className="flex items-center justify-between rounded-md border px-2 py-1.5"
+                              style={{
+                                backgroundColor: theme.surfaceBg,
+                                borderColor: theme.border,
+                              }}
+                            >
+                              <span
+                                className="text-[9px] font-semibold"
+                                style={{ color: theme.textPrimary }}
+                              >
+                                {language === 'ckb' ? 'ستەیکی شاهانە' : 'Signature Grill'}
+                              </span>
+                              <span
+                                dir="ltr"
+                                className="font-mono-nums text-[8.5px] font-bold"
+                                style={{ color: theme.accent }}
+                              >
+                                18,000
+                              </span>
+                            </div>
+                            <div
+                              className="flex items-center justify-between rounded-md border px-2 py-1.5"
+                              style={{
+                                backgroundColor: theme.surfaceBg,
+                                borderColor: theme.border,
+                              }}
+                            >
+                              <span
+                                className="text-[9px] font-semibold"
+                                style={{ color: theme.textPrimary }}
+                              >
+                                {language === 'ckb' ? 'کاپوچینۆی تایبەت' : 'Artisan Latte'}
+                              </span>
+                              <span
+                                dir="ltr"
+                                className="font-mono-nums text-[8.5px] font-bold"
+                                style={{ color: theme.accent }}
+                              >
+                                4,500
+                              </span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-2 p-4">
@@ -351,7 +473,7 @@ export function DesignStudioView({
                 <h2 className="mb-2.5 text-[14px] font-semibold text-[#24160F]">
                   {dict.design.layoutStyle}
                 </h2>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {layoutChoices.map((choice) => {
                     const Icon = choice.icon;
                     const active = design.layoutStyle === choice.id;
@@ -795,10 +917,53 @@ export function DesignStudioView({
           )}
         </div>
 
-        <aside className="w-full rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 xl:sticky xl:top-20">
+        <aside
+          className={`w-full rounded-2xl border border-[#E6DCCD] bg-[#FCF9F4] p-4 ${
+            previewDevice === 'mobile' ? 'xl:sticky xl:top-20' : ''
+          }`}
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="text-[12px] font-semibold text-[#5A483B]">{dict.livePreview}</span>
+            <div
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E6DCCD] bg-white p-1"
+              role="group"
+              aria-label={dict.livePreview}
+            >
+              {(
+                [
+                  { id: 'mobile', label: dict.design.previewMobile, icon: Smartphone },
+                  { id: 'tablet', label: dict.design.previewTablet, icon: Tablet },
+                  { id: 'desktop', label: dict.design.previewDesktop, icon: Monitor },
+                ] as const
+              ).map((dev) => {
+                const DevIcon = dev.icon;
+                const active = previewDevice === dev.id;
+                return (
+                  <button
+                    key={dev.id}
+                    type="button"
+                    onClick={() => setPreviewDevice(dev.id)}
+                    aria-pressed={active}
+                    aria-label={dev.label}
+                    title={dev.label}
+                    className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+                      active
+                        ? 'bg-[#21130C] text-[#F4D898]'
+                        : 'text-[#6C5A4C] hover:bg-[#F3ECE1]'
+                    }`}
+                  >
+                    <DevIcon className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{dev.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <MobileMenuPreview
             menu={menu}
-            compact
+            compact={previewDevice === 'mobile'}
+            previewDevice={previewDevice}
             showWatermark={!limits.removeWatermark}
           />
         </aside>

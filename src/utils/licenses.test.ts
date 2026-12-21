@@ -127,12 +127,12 @@ test('designOptions resolver and cloud sanitizer enforce valid enums, hex colors
   assert.ok(getFontFamilyCss('royal', false).heading.includes('Cormorant'));
 
   const sanitized = sanitizeDesignOptionsForCloud({
-    layoutStyle: 'editorial',
+    layoutStyle: 'showcase',
     customCanvasBg: '#121212',
     customSurfaceBg: 'not-a-color',
     logoUrl: 'javascript:alert(1)',
   });
-  assert.equal(sanitized.layoutStyle, 'editorial');
+  assert.equal(sanitized.layoutStyle, 'showcase');
   assert.equal(sanitized.customCanvasBg, '#121212');
   assert.equal(sanitized.customSurfaceBg, undefined);
   assert.equal(sanitized.logoUrl, undefined);

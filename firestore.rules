@@ -131,7 +131,7 @@ service cloud.firestore {
           'customHeaderBg',
           'customTextColor'
         ])
-        && (!('layoutStyle' in opt) || opt.layoutStyle in ['list', 'grid', 'editorial'])
+        && (!('layoutStyle' in opt) || opt.layoutStyle in ['list', 'grid', 'editorial', 'showcase'])
         && (!('headerStyle' in opt) || opt.headerStyle in ['hero', 'compact', 'centered_crest'])
         && (!('cardStyle' in opt) || opt.cardStyle in ['bordered', 'elevated', 'minimal'])
         && (!('fontStyle' in opt) || opt.fontStyle in ['classic', 'modern', 'royal'])
@@ -170,7 +170,7 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
         && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 180))
         && data.businessType in ['restaurant', 'cafe', 'sweets']
-        && data.themeId in ['classic_luxury', 'dark_elegant', 'modern_clean', 'coffee_vintage', 'patisserie_gold']
+        && data.themeId in ['classic_luxury', 'espresso_gold', 'modern_clean', 'dark_elegant', 'emerald_bistro', 'coffee_vintage', 'patisserie_gold', 'saffron_marble']
         && (!('customAccent' in data) || isValidHex(data.customAccent))
         && (!('designOptions' in data) || isValidDesignOptions(data.designOptions))
         && data.currency in ['IQD', 'USD']

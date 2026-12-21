@@ -47,7 +47,8 @@ import {
   slugifyMenuName,
 } from '../utils/plans';
 import { sanitizeImageSource } from '../utils/imageUpload';
-import { THEME_LIST } from '../utils/themes';
+import { resolveDesignOptions } from '../utils/designOptions';
+import { getThemeConfig, THEME_LIST } from '../utils/themes';
 import { DishVisual, IMAGE_PRESETS, IMAGE_PRESET_KEYS } from './DishVisual';
 import { ImageUploadField } from './ImageUploadField';
 import { MobileMenuPreview } from './MobileMenuPreview';
@@ -426,7 +427,22 @@ export function MenuEditorView({
       onUpgradePrompt();
       return;
     }
-    onUpdateMenu({ ...menu, themeId, updatedAt: new Date().toISOString() });
+    const themeCfg = getThemeConfig(themeId);
+    const currentDesign = resolveDesignOptions(menu.designOptions);
+    onUpdateMenu({
+      ...menu,
+      themeId,
+      customAccent: undefined,
+      designOptions: {
+        ...currentDesign,
+        ...themeCfg.recommended,
+        customCanvasBg: undefined,
+        customSurfaceBg: undefined,
+        customHeaderBg: undefined,
+        customTextColor: undefined,
+      },
+      updatedAt: new Date().toISOString(),
+    });
     flashSaved();
   };
 
@@ -1308,7 +1324,7 @@ export function MenuEditorView({
                               showFeaturedBadge: true,
                               showContactFooter: true,
                             }),
-                            layoutStyle: e.target.value as 'list' | 'grid' | 'editorial',
+                            layoutStyle: e.target.value as 'list' | 'grid' | 'editorial' | 'showcase',
                           },
                           updatedAt: new Date().toISOString(),
                         });
@@ -1318,6 +1334,7 @@ export function MenuEditorView({
                     >
                       <option value="list">{dict.design.layoutList}</option>
                       <option value="grid">{dict.design.layoutGrid}</option>
+                      <option value="showcase">{dict.design.layoutShowcase}</option>
                       <option value="editorial">{dict.design.layoutEditorial}</option>
                     </select>
                   </label>

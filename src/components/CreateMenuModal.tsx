@@ -18,7 +18,8 @@ import {
   toggleEnabledMenuLanguage,
 } from '../utils/menuLanguages';
 import { isMenuLanguageUnlocked, isThemeUnlocked, slugifyMenuName } from '../utils/plans';
-import { THEME_LIST } from '../utils/themes';
+import { DEFAULT_DESIGN_OPTIONS } from '../utils/designOptions';
+import { getThemeConfig, THEME_LIST } from '../utils/themes';
 
 interface CreateMenuModalProps {
   open: boolean;
@@ -112,6 +113,11 @@ export function CreateMenuModal({
       };
     }
 
+    const resolvedThemeId: MenuThemeId = isThemeUnlocked(planId, themeId)
+      ? themeId
+      : 'classic_luxury';
+    const themePreset = getThemeConfig(resolvedThemeId).recommended;
+
     const newMenu: DigitalMenu = {
       id: menuId,
       ownerId,
@@ -119,7 +125,11 @@ export function CreateMenuModal({
       name: name.trim().slice(0, 100),
       subtitle: subtitle.trim().slice(0, 180),
       businessType,
-      themeId: isThemeUnlocked(planId, themeId) ? themeId : 'classic_luxury',
+      themeId: resolvedThemeId,
+      designOptions: {
+        ...DEFAULT_DESIGN_OPTIONS,
+        ...themePreset,
+      },
       currency,
       language: safePrimary,
       enabledLanguages: finalEnabled,

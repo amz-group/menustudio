@@ -23,6 +23,7 @@ import type {
 import { getDict } from '../utils/i18n';
 import { maskLicenseKey, normalizeLicenseKey, type RedeemFailureReason } from '../utils/licenses';
 import { PLAN_DEFINITIONS, formatPrice } from '../utils/plans';
+import { THEME_LIST } from '../utils/themes';
 
 export interface RedeemResult {
   ok: boolean;
@@ -488,7 +489,7 @@ export function PlansSettingsView({
                       {dict.plans.themesLimit}
                     </span>
                     <span dir="ltr" className="inline-block font-mono-nums font-semibold tabular-nums">
-                      {def.allowedThemes.length} / 5
+                      {def.allowedThemes.length} / {THEME_LIST.length}
                     </span>
                   </li>
                   <li className="flex items-center justify-between gap-2">

@@ -21,7 +21,9 @@ export function resolveDesignOptions(
   if (!options) return { ...DEFAULT_DESIGN_OPTIONS };
   return {
     layoutStyle:
-      options.layoutStyle === 'grid' || options.layoutStyle === 'editorial'
+      options.layoutStyle === 'grid' ||
+      options.layoutStyle === 'editorial' ||
+      options.layoutStyle === 'showcase'
         ? options.layoutStyle
         : 'list',
     headerStyle:
