@@ -36,6 +36,7 @@ import {
   resolveMenuText,
 } from '../utils/menuLanguages';
 import { DishVisual } from './DishVisual';
+import { BRAND_LOGO_URL } from './BrandMark';
 
 export type PreviewDeviceMode = 'mobile' | 'tablet' | 'desktop';
 
@@ -1381,20 +1382,30 @@ export function MobileMenuPreview({
 
         {showWatermark && (
           <footer
-            className={`flex items-center justify-center gap-3 opacity-80 ${
+            className={`flex items-center justify-center gap-2.5 opacity-85 ${
               isFull ? 'pt-7 pb-3 text-[12px]' : 'pt-3 text-[9px]'
             }`}
             style={{ color: textSecondary }}
           >
             <span
               aria-hidden="true"
-              className="h-px w-10"
+              className="h-px w-8 sm:w-10"
               style={{ backgroundColor: `${accent}44` }}
             />
-            <span>{langConfig.labels.poweredBy}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <img
+                src={BRAND_LOGO_URL}
+                alt="MENOVA"
+                className={`shrink-0 rounded-full border object-cover ${
+                  isFull ? 'h-5 w-5' : 'h-3.5 w-3.5'
+                }`}
+                style={{ borderColor: `${accent}88`, backgroundColor: '#140A05' }}
+              />
+              <span>{langConfig.labels.poweredBy}</span>
+            </span>
             <span
               aria-hidden="true"
-              className="h-px w-10"
+              className="h-px w-8 sm:w-10"
               style={{ backgroundColor: `${accent}44` }}
             />
           </footer>

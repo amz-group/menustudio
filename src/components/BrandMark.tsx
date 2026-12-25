@@ -5,7 +5,8 @@ interface BrandMarkProps {
   hideSubtitleOnMobile?: boolean;
 }
 
-export const BRAND_LOGO_URL = '/pwa-192x192.png';
+export const BRAND_LOGO_URL = '/assets/aistudio/Luxury_Menova_Digital_Menu_Logo_6999846d.png';
+export const BRAND_NAME = 'MENOVA';
 
 export function BrandMark({
   compact = false,
@@ -23,29 +24,29 @@ export function BrandMark({
       <div
         className={`relative shrink-0 overflow-hidden rounded-full border shadow-sm ${dim}`}
         style={{
-          borderColor: light ? 'rgba(214, 175, 98, 0.55)' : 'rgba(155, 111, 41, 0.45)',
-          backgroundColor: '#120B07',
+          borderColor: light ? 'rgba(214, 175, 98, 0.65)' : 'rgba(155, 111, 41, 0.5)',
+          backgroundColor: '#140A05',
         }}
       >
         <img
           src={BRAND_LOGO_URL}
-          alt="KRD Menu Studio"
+          alt="MENOVA"
           className="h-full w-full object-cover"
         />
       </div>
       {!compact && (
         <div className="min-w-0 leading-tight">
           <div
-            className={`truncate font-serif-luxury text-[14.5px] font-bold tracking-tight sm:text-[16px] ${titleColor}`}
+            className={`truncate font-serif-luxury text-[15.5px] font-bold tracking-[0.06em] sm:text-[17px] ${titleColor}`}
           >
-            KRD Menu Studio
+            MENOVA
           </div>
           <div
-            className={`truncate text-[10.5px] sm:text-[11px] ${subColor} ${
+            className={`truncate text-[10px] tracking-[0.04em] uppercase sm:text-[10.5px] ${subColor} ${
               hideSubtitleOnMobile ? 'hidden sm:block' : ''
             }`}
           >
-            Digital Menu Builder
+            Digital Menu Solution
           </div>
         </div>
       )}

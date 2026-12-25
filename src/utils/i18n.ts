@@ -249,8 +249,8 @@ export interface Dictionary {
 
 export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
   ckb: {
-    brandName: 'KRD Menu Studio',
-    brandTagline: 'دروستکەری مێنووی دیجیتاڵ',
+    brandName: 'MENOVA',
+    brandTagline: 'سیستەمی مێنووی دیجیتاڵی شاهانە',
     nav: {
       dashboard: 'داشبۆرد',
       menus: 'مێنووەکان',
@@ -264,7 +264,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       about: 'دەربارە',
     },
     searchPlaceholder: 'گەڕان لە مێنوو، بەرهەم یان بەشەکان...',
-    welcomeTitle: 'بەخێربێیت بۆ KRD Menu Studio',
+    welcomeTitle: 'بەخێربێیت بۆ MENOVA',
     welcomeSubtitle: 'مێنووی چێشتخانە، شیرینەمەنی و کافیەکەت بە دیزاینی شاهانە لە چەند خولەکێکدا دروست بکە.',
     addMenu: 'زیادکردنی مێنوو',
     addCategory: 'زیادکردنی بەش',
@@ -492,12 +492,12 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       ourMenu: 'مێنووەکەمان',
       all: 'هەموو',
       noResults: 'هیچ ئەنجامێک نەدۆزرایەوە.',
-      poweredBy: 'دروستکراوە بە KRD Menu Studio',
+      poweredBy: 'دروستکراوە بە MENOVA',
     },
   },
   en: {
-    brandName: 'KRD Menu Studio',
-    brandTagline: 'Digital Menu Builder',
+    brandName: 'MENOVA',
+    brandTagline: 'Digital Menu Solution',
     nav: {
       dashboard: 'Dashboard',
       menus: 'Menus',
@@ -511,7 +511,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       about: 'About',
     },
     searchPlaceholder: 'Search menus, products, or categories...',
-    welcomeTitle: 'Welcome to KRD Menu Studio',
+    welcomeTitle: 'Welcome to MENOVA',
     welcomeSubtitle: 'Create, style, and publish luxury digital menus for restaurants, sweets shops, and cafes in minutes.',
     addMenu: 'Add Menu',
     addCategory: 'Add Category',
@@ -739,7 +739,7 @@ export const TRANSLATIONS: Record<AppLanguage, Dictionary> = {
       ourMenu: 'Our Menu',
       all: 'All',
       noResults: 'No matching results found.',
-      poweredBy: 'Crafted with KRD Menu Studio',
+      poweredBy: 'Crafted with MENOVA',
     },
   },
 };

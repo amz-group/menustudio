@@ -21,12 +21,12 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'KRD Menu Studio',
-          short_name: 'KRD Menu',
+          name: 'MENOVA — Digital Menu Solution',
+          short_name: 'MENOVA',
           description:
-            'Luxury digital menu builder for restaurants, sweets shops, and cafes with Kurdish & English support.',
+            'MENOVA — Luxury digital menu solution for restaurants, sweets shops, and cafes with Kurdish, Arabic, and English support.',
           theme_color: '#21130C',
-          background_color: '#120B07',
+          background_color: '#140A05',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',

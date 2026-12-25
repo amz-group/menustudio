@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Download, Share, Smartphone, WifiOff, X } from 'lucide-react';
 import type { AppLanguage } from '../types';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
+import { BRAND_LOGO_URL } from './BrandMark';
 
 interface PWAInstallButtonProps {
   language: AppLanguage;
@@ -58,13 +59,13 @@ export function PWAInstallButton({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <img
-                      src="/pwa-192x192.png"
-                      alt="KRD Menu Studio"
-                      className="h-11 w-11 shrink-0 rounded-full border border-[#D4B47A] bg-[#120B07] object-cover sm:h-12 sm:w-12"
+                      src={BRAND_LOGO_URL}
+                      alt="MENOVA"
+                      className="h-11 w-11 shrink-0 rounded-full border border-[#D4B47A] bg-[#140A05] object-cover sm:h-12 sm:w-12"
                     />
                     <div className="min-w-0">
                       <h3 className="text-[15.5px] font-bold text-[#24160F] sm:text-[16px]">
-                        {isKurdish ? 'دامەزراندنی KRD Menu Studio' : 'Install KRD Menu Studio'}
+                        {isKurdish ? 'دامەزراندنی MENOVA' : 'Install MENOVA'}
                       </h3>
                       <p className="text-[12px] text-[#7D6A59]">
                         {isKurdish ? 'بە شێوەی ئەپی سەربەخۆ (PWA)' : 'Standalone App Experience'}
@@ -98,8 +99,8 @@ export function PWAInstallButton({
                     </li>
                     <li>
                       {isKurdish
-                        ? '٣. کلیک لە Add بکە تا لۆگۆی ستۆدیۆ بچێتە سەر شاشەی سەرەکی.'
-                        : '3. Tap Add to launch KRD Menu Studio from your home screen.'}
+                        ? '٣. کلیک لە Add بکە تا لۆگۆی MENOVA بچێتە سەر شاشەی سەرەکی.'
+                        : '3. Tap Add to launch MENOVA from your home screen.'}
                     </li>
                   </ol>
                 ) : (

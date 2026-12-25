@@ -217,11 +217,11 @@ export function AuthGateScreen({
             }}
           >
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-[#DFB86B]">
-                KRD GROUP · Digital Menu Builder
+              <div className="text-[11px] font-semibold tracking-wide text-[#DFB86B]">
+                MENOVA · Digital Menu Solution
               </div>
               <h1 className="mt-0.5 font-serif-luxury text-[18px] leading-snug font-bold text-[#FAF0DD]">
-                {isCkb ? 'ستۆدیۆی مێنووی دیجیتاڵی شاهانە' : 'Luxury Digital Menu Studio'}
+                {isCkb ? 'مێنووی دیجیتاڵی شاهانە بۆ کارەکەت' : 'Luxury Digital Menu Solution'}
               </h1>
             </div>
             <BrandMark compact size="sm" light />
@@ -239,8 +239,8 @@ export function AuthGateScreen({
               <BrandMark size="lg" light />
               <h1 className="mt-7 font-serif-luxury text-[26px] leading-snug font-bold text-[#FAF0DD]">
                 {isCkb
-                  ? 'ستۆدیۆی مێنووی دیجیتاڵی شاهانە'
-                  : 'Luxury Digital Menu Studio'}
+                  ? 'پلاتفۆرمی مێنووی دیجیتاڵی شاهانە'
+                  : 'Luxury Digital Menu Solution'}
               </h1>
               <p className="mt-3 text-[13.5px] leading-relaxed text-[#D0BEA6]">
                 {isCkb

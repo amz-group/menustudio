@@ -93,8 +93,8 @@ export function PlansSettingsView({
 
   const generalOrderUrl = buildWhatsAppUrl(
     isCkb
-      ? `سڵاو، دەمەوێت پاکێجێک بکڕم لە KRD Menu Studio (${userEmail ?? profile.businessName}).`
-      : `Hello, I would like to purchase a plan for KRD Menu Studio (${userEmail ?? profile.businessName}).`
+      ? `سڵاو، دەمەوێت پاکێجێک بکڕم لە MENOVA (${userEmail ?? profile.businessName}).`
+      : `Hello, I would like to purchase a plan for MENOVA (${userEmail ?? profile.businessName}).`
   );
 
   const focusKeyActivation = () => {
@@ -550,8 +550,8 @@ export function PlansSettingsView({
                     <a
                       href={buildWhatsAppUrl(
                         isCkb
-                          ? `سڵاو، دەمەوێت ${dict.plans[planKey]} بکڕم بۆ هەژمارەکەم (${userEmail ?? profile.businessName}) لە KRD Menu Studio.`
-                          : `Hello, I would like to buy the ${dict.plans[planKey]} for my account (${userEmail ?? profile.businessName}) on KRD Menu Studio.`
+                          ? `سڵاو، دەمەوێت ${dict.plans[planKey]} بکڕم بۆ هەژمارەکەم (${userEmail ?? profile.businessName}) لە MENOVA.`
+                          : `Hello, I would like to buy the ${dict.plans[planKey]} for my account (${userEmail ?? profile.businessName}) on MENOVA.`
                       )}
                       target="_blank"
                       rel="noopener noreferrer"

@@ -360,7 +360,7 @@ export async function loadOrCreateProfile(
       };
     }
     const now = new Date().toISOString();
-    const safeName = fallbackName.slice(0, 80) || 'KRD Menu Studio';
+    const safeName = fallbackName.slice(0, 80) || 'MENOVA';
     const safePhoto = sanitizeImageSource(fallbackPhoto);
     await setDoc(ref, {
       uid,
@@ -413,7 +413,7 @@ export async function saveProfilePreferencesCloud(
   try {
     const safePhoto = sanitizeImageSource(profile.photoUrl);
     await updateDoc(doc(db, 'users', profile.uid), {
-      businessName: (profile.businessName.trim() || 'KRD Menu Studio').slice(0, 100),
+      businessName: (profile.businessName.trim() || 'MENOVA').slice(0, 100),
       displayName: (profile.displayName ?? '').trim().slice(0, 80),
       phone: (profile.phone ?? '').trim().slice(0, 40),
       city: (profile.city ?? '').trim().slice(0, 80),

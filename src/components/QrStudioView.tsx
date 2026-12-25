@@ -12,6 +12,7 @@ import type { AppLanguage, DigitalMenu, PlanId } from '../types';
 import { getDict } from '../utils/i18n';
 import { getPlanLimits } from '../utils/plans';
 import { DishVisual } from './DishVisual';
+import { BRAND_LOGO_URL } from './BrandMark';
 
 interface QrStudioViewProps {
   menus: DigitalMenu[];
@@ -101,7 +102,7 @@ export function QrStudioView({
     if (!pngUrl) return;
     const link = document.createElement('a');
     link.href = pngUrl;
-    link.download = `krd-menu-${menu.slug}.png`;
+    link.download = `menova-menu-${menu.slug}.png`;
     link.click();
   };
 
@@ -115,7 +116,7 @@ export function QrStudioView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `krd-menu-${menu.slug}.svg`;
+    link.download = `menova-menu-${menu.slug}.svg`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -201,19 +202,14 @@ export function QrStudioView({
                   />
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <div
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#B0843B] bg-[#FCF9F4] shadow-sm sm:h-11 sm:w-11"
+                      className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-[#C9A258] bg-[#140A05] p-0.5 shadow-md sm:h-12 sm:w-12"
                       aria-hidden="true"
                     >
-                      <svg viewBox="0 0 32 32" className="h-5 w-5 sm:h-6 sm:w-6" fill="none">
-                        <path
-                          d="M7 22h18M9 22a7 7 0 0 1 14 0"
-                          stroke="#8C6322"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                        />
-                        <circle cx="16" cy="13" r="1.6" fill="#8C6322" />
-                        <path d="M5.5 24.5h21" stroke="#8C6322" strokeWidth="1.8" strokeLinecap="round" />
-                      </svg>
+                      <img
+                        src={BRAND_LOGO_URL}
+                        alt=""
+                        className="h-full w-full rounded-full object-cover"
+                      />
                     </div>
                   </div>
                 </div>

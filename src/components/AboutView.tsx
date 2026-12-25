@@ -308,12 +308,12 @@ export function AboutView({ language }: AboutViewProps) {
     <div className="space-y-5">
       <div>
         <h1 className="text-[24px] font-bold text-[#24160F]">
-          {isCkb ? 'دەربارەی ئێمە' : 'About KRD Menu Studio & KRD GROUP'}
+          {isCkb ? 'دەربارەی MENOVA و KRD GROUP' : 'About MENOVA & KRD GROUP'}
         </h1>
         <p className="mt-0.5 text-[13px] text-[#6C5A4C]">
           {isCkb
             ? 'زانیاری دەربارەی دروستکەر، تیمی گەشەپێدەران و پلاتفۆرمی فەرمی KRD GROUP.'
-            : 'Meet the creator, engineering team, and vision behind KRD Menu Studio.'}
+            : 'Meet the creator, engineering team, and vision behind MENOVA.'}
         </p>
       </div>
       <AboutContent language={language} />

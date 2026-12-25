@@ -161,7 +161,7 @@ export function ProfileView({
 
     onSaveProfile({
       displayName: displayName.trim().slice(0, 80),
-      businessName: (businessName.trim() || 'KRD Menu Studio').slice(0, 100),
+      businessName: (businessName.trim() || 'MENOVA').slice(0, 100),
       phone: phone.trim().slice(0, 40),
       city: city.trim().slice(0, 80),
       bio: bio.trim().slice(0, 240),
@@ -240,7 +240,7 @@ export function ProfileView({
     }
   };
 
-  const headerName = displayName.trim() || profile.businessName || 'KRD Menu Studio';
+  const headerName = displayName.trim() || profile.businessName || 'MENOVA';
 
   return (
     <div className="space-y-6">
@@ -476,7 +476,7 @@ export function ProfileView({
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 maxLength={100}
-                placeholder="KRD Menu Studio"
+                placeholder="MENOVA"
                 className="w-full rounded-xl border border-[#D9CBB6] bg-white px-3.5 py-2.5 text-[13.5px] text-[#24160F] focus:border-[#B0843B] focus:outline-none"
               />
             </label>

@@ -206,8 +206,8 @@ export function AdminPortalView({
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-[#C8B293]">
               {isKurdish
-                ? 'ئەم لینکە تەنها بۆ بەڕێوەبەرانی KRD Menu Studio تایبەتە بۆ دروستکردن و بەڕێوەبردنی کلیلەکانی ئەکتیڤکردن. بە هەژماری Google یان ئیمەیڵ و وشەی نهێنی ئەدمین بچۆرە ژوورەوە.'
-                : 'This dedicated URL is restricted to verified KRD Menu Studio administrators for issuing and managing activation keys. Sign in with your authorized Google or email account.'}
+                ? 'ئەم لینکە تەنها بۆ بەڕێوەبەرانی MENOVA تایبەتە بۆ دروستکردن و بەڕێوەبردنی کلیلەکانی ئەکتیڤکردن. بە هەژماری Google یان ئیمەیڵ و وشەی نهێنی ئەدمین بچۆرە ژوورەوە.'
+                : 'This dedicated URL is restricted to verified MENOVA administrators for issuing and managing activation keys. Sign in with your authorized Google or email account.'}
             </p>
 
             {authError && (

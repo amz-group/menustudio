@@ -81,7 +81,7 @@ function createEmptyProfile(language: AppLanguage): WorkspaceProfile {
   const now = new Date().toISOString();
   return {
     uid: '',
-    businessName: 'KRD Menu Studio',
+    businessName: 'MENOVA',
     plan: 'free',
     language,
     currency: 'IQD',
@@ -228,7 +228,7 @@ function StudioApp() {
       try {
         const cloudProfile = await loadOrCreateProfile(
           user.uid,
-          user.displayName || 'KRD Menu Studio',
+          user.displayName || 'MENOVA',
           user.photoURL
         );
         const cloudMenus = await fetchOwnerMenusCloud(user.uid);
@@ -735,7 +735,7 @@ function StudioApp() {
     if (!publicMenu) {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-[#F6F1E9] p-6 text-center text-[#24160F]">
-          <h1 className="font-serif-luxury text-2xl font-bold">KRD Menu Studio</h1>
+          <h1 className="font-serif-luxury text-2xl font-bold tracking-[0.06em]">MENOVA</h1>
           <p className="mt-2 text-sm text-[#6C5A4C]">
             مێنووی داواکراو نەدۆزرایەوە یان بڵاونەکراوەتەوە.
           </p>

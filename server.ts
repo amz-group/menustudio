@@ -45,7 +45,7 @@ async function startServer() {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`KRD Menu Studio server listening on http://localhost:${PORT}`);
+    console.log(`MENOVA server listening on http://localhost:${PORT}`);
   });
 }
 
